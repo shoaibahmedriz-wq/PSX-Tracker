@@ -191,6 +191,12 @@ body{margin:0}
 .pf-head{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px} .pf-head>div{flex:1 1 300px;display:flex;flex-direction:column;gap:2px;padding:14px 16px;border-radius:12px;background:color-mix(in srgb,#2f9e6b 9%,transparent);font-size:13px;color:var(--ink-2)}
 .pf-head b{font-size:28px;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.2} .pf-head .pf-head-bad{flex:0 1 280px;background:color-mix(in srgb,#c0392b 7%,transparent)} .pf-head-bad b{font-size:22px}
 @media(max-width:640px){ .pf-sb{padding-left:0} .pf-g2{grid-template-columns:1fr} .pf-modes{flex-wrap:wrap} }
+.hj{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:4px 0 14px}
+.hj a{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);text-decoration:none;transition:border-color .15s,transform .15s}
+.hj a:hover{border-color:var(--accent,#1a5fc0);transform:translateY(-1px)} .hj span{grid-row:1/3;font-size:20px} .hj b{font-size:13.5px} .hj small{font-size:11.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk-how summary{cursor:pointer;list-style:none} .mk-how summary::-webkit-details-marker{display:none} .mk-how summary::after{content:"▾";margin-left:auto;color:var(--ink-2)} .mk-how[open] summary::after{content:"▴"} .mk-how:not([open]) summary{border-bottom:0}
+.an-more{text-align:center;margin:6px 0 16px}
+@media(max-width:640px){ .hj{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px} .hj a{flex:0 0 46%;scroll-snap-align:start} }
 /* portfolio builder */
 .pf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px 16px}
 .pf-f{display:flex;flex-direction:column;gap:4px;font-size:13px} .pf-f>span{font-weight:600;color:var(--ink-2)} .pf-f i{font-style:normal;font-size:11.5px;color:var(--ink-2)}
@@ -1439,8 +1445,11 @@ document.addEventListener("keydown", e=>{
 // empty figure tiles ("–") are dropped so grids stay full and even
 function tidyPage(){ setTimeout(()=>document.querySelectorAll("#app .kpis .kpi").forEach(k=>{ const b=k.querySelector(":scope>b"), v=k.querySelector(":scope>b+span"); if(b&&v&&/^[–-]?$/.test(v.textContent.trim())) k.remove(); }),0); }
 function navBar(active){
-  const items=[["#/market","Home"],["Markets",[["#/indices","Indices","KSE-100, KMI-30 and every PSX index"],["#/sectors","Sectors","How each sector is doing"]]],["Companies",[["#/companies","All companies","Every share, with your list and ideas on top"],["#/results","Results season","Who reported, profit movers, one-offs and dividends"],["#/portfolio","Portfolio builder","Ready portfolios from your amount, tenure and risk"],["#/portfolio/picks","Check your own picks","Choose companies; see their risk and return together"]]],
-    ["Analysis",[["#/compare","Compare charts","Shares, indices, commodities on one chart"],["#/analysis/screener","Screener","Find shares by your own rules"],["#/risk","Risk & return table","Variance, covariance, beta, Sharpe for every share"],["#/analysis/flows","Foreign & local flows","FIPI / LIPI, tracker, traded value"],["#/analysis/rotation","Sector rotation","Which sectors are leading"],["#/analysis/breadth","Market breadth","How many shares are rising"],["#/analysis/economy","Economy","Interest rate, inflation, reserves, rupee"]]],["#/announcements","Announcements"],["#/learn","Learn"]];
+  const items=[["#/market","Home"],
+    ["Markets",[["#/indices","Indices","KSE-100, KMI-30 and every PSX index"],["#/sectors","Sectors","How each sector is doing"],["#/analysis/breadth","Market breadth","How many shares are rising"],["#/analysis/rotation","Sector rotation","Which sectors are leading"],["#/analysis/flows","Foreign & local flows","FIPI / LIPI, who is buying and selling"],["#/analysis/economy","Economy","Interest rate, inflation, reserves, rupee"]]],
+    ["Companies",[["#/companies","All companies","Every share, with your list and ideas on top"],["#/results","Results season","Who reported, profit movers, one-offs and dividends"],["#/analysis/screener","Screener","Find shares by your own rules"],["#/compare","Compare charts","Shares, indices, commodities on one chart"]]],
+    ["Portfolio",[["#/portfolio","Build a portfolio","Ready portfolios from your amount, tenure and goal"],["#/portfolio/picks","Pick your own","Choose companies; see their risk and return together"],["#/risk","Risk & return table","Every share's risk and return; tick shares into a portfolio"],["#/portfolio/saved","My portfolios","Your saved portfolios at live prices"]]],
+    ["#/announcements","Announcements"],["#/learn","Learn"]];
   const all=(S.data&&S.data.all)||[], cnt=u=>u==="ALLSHR"?all.length:all.filter(r=>(r.idx||[]).includes(u)||(u==="KSE100"&&r.kse)).length;
   const tagged=all.some(r=>r.idx&&r.idx.length);
   setTimeout(annBadge,0);
@@ -1470,7 +1479,8 @@ function route(){
   else if(h.startsWith("#/risk")) { navBar("#/risk"); riskPage(); }
   else if(h.startsWith("#/learn")) { navBar("#/learn"); learnPage(decodeURIComponent(h.slice(8))||""); }
   else if(h.startsWith("#/portfolio/picks")) { navBar("#/portfolio/picks"); picksPage(); }
-  else if(h.startsWith("#/portfolio")) { navBar("#/portfolio"); portfolioPage(); }
+  else if(h.startsWith("#/portfolio/saved")) { S.pf=S.pf||{}; S.pf.view="saved"; navBar("#/portfolio/saved"); portfolioPage(); }
+  else if(h.startsWith("#/portfolio")) { if(S.pf) S.pf.view="build"; navBar("#/portfolio"); portfolioPage(); }
   else { if(h!=="#/market"){ history.replaceState(null,"","#/market"); } navBar("#/market"); PRIVATE()?market():marketPublic(); }
   if(!/^#\/(c\/|indices|help|announcements|compare)/.test(h)) uniBanner();
   window.scrollTo(0,0); enterAnim(); buildTape(); drawHstat(); tidyPage();
@@ -5183,7 +5193,7 @@ function pfModeBar(cur){
 function pfModeWire(){
   document.querySelectorAll("[data-pfm]").forEach(b=>b.onclick=()=>{ const m=b.dataset.pfm;
     if(m==="picks"){ location.hash="#/portfolio/picks"; return; }
-    PFS.mode=m==="saved"?PFS.mode:m; PFS.view=m==="saved"?"saved":"build"; if(location.hash!=="#/portfolio") location.hash="#/portfolio"; else portfolioPage(); });
+    PFS.mode=m==="saved"?PFS.mode:m; PFS.view=m==="saved"?"saved":"build"; const want=m==="saved"?"#/portfolio/saved":"#/portfolio"; if(location.hash!==want) location.hash=want; else portfolioPage(); });
 }
 function picksPage(){
   const app=$("#app"); pfTipWire(); if(!pfPolicy()) pfEnsureRate(()=>{ if((location.hash||"").startsWith("#/portfolio/picks")) picksPage(); });
@@ -5696,13 +5706,15 @@ function annPage(keep){
   let it=ANN.data.items.filter(a=>(G.who==="all"||(G.who==="kse"&&a.kse)||(G.who==="mine"&&S.watch.has(a.sym)))&&(!G.sec||(rows[a.sym]||{}).sector===G.sec)&&(!F.kind||a.kind===F.kind)&&(!F.unread||!rd.has(a.url)));
   if(G.q){ const q=G.q.toLowerCase(); it=it.filter(a=>(a.sym+" "+(a.name||"")+" "+a.title).toLowerCase().includes(q)); }
   const groups={}; it.slice(0,400).forEach(a=>{ (groups[a.date||"Undated"]=groups[a.date||"Undated"]||[]).push(a); });
+  const gAll=Object.entries(groups), nDays=S.annDays||4, gShow=gAll.slice(0,nDays), more=gAll.length-gShow.length;
   const cnt=k=>ANN.data.items.filter(a=>a.kind===k).length, unread=annUnread().length, y=keep?scrollY:0;
   const bar=`<select id="anK" class="an-sel" title="Type of announcement"><option value="">All types</option>${ANN.kinds.filter(cnt).map(k=>`<option value="${esc(k)}" ${F.kind===k?"selected":""}>${ANN_ICON[k]||"📄"} ${esc(k)} (${cnt(k)})</option>`).join("")}</select>
     <button class="chip ${F.unread?"on":""}" id="anUn">Unread${unread?` (${unread})`:""}</button>${unread?`<button class="linkbtn" id="anAll">Mark all read</button>`:""}`;
-  app.innerHTML=annShell("latest",bar,`${Object.keys(groups).length?Object.entries(groups).map(([d,l])=>`<div class="card an-g"><h3>${d==="Undated"?d:esc(dateTxt(d))} <small class="muted">${l.length}</small></h3>${l.map(a=>annRow(a,rd)).join("")}</div>`).join(""):`<div class="empty">${G.who==="mine"?"No announcements from the companies you follow in the last 30 days.":"Nothing matches these filters."}</div>`}
+  app.innerHTML=annShell("latest",bar,`${gAll.length?gShow.map(([d,l])=>`<div class="card an-g"><h3>${d==="Undated"?d:esc(dateTxt(d))} <small class="muted">${l.length}</small></h3>${l.map(a=>annRow(a,rd)).join("")}</div>`).join("")+(more?`<div class="an-more"><button class="btn" id="anMore">Show earlier days (${more} more, ${gAll.slice(nDays).reduce((t,g)=>t+g[1].length,0)} announcements)</button></div>`:""):`<div class="empty">${G.who==="mine"?"No announcements from the companies you follow in the last 30 days.":"Nothing matches these filters."}</div>`}
     <p class="note">Every listed company's PSX announcements of the last 30 days, checked every 15 minutes on weekdays · updated ${esc(dtTime(ANN.data.generated))}</p>`);
   annWire(()=>annPage(true));
   $("#anK").onchange=e=>{ F.kind=e.target.value; annPage(true); };
+  if($("#anMore")) $("#anMore").onclick=()=>{ S.annDays=(S.annDays||4)+7; annPage(true); };
   $("#anUn").onclick=()=>{ F.unread=!F.unread; annPage(true); };
   if($("#anAll")) $("#anAll").onclick=()=>{ const r=annRead(); ANN.data.items.forEach(a=>r.add(a.url)); annSaveRead(r); annBadge(); annPage(true); };
   app.onclick=e=>{ const row=e.target.closest(".an-r"); if(row&&e.target.closest("a.an-x")){ const r=annRead(); r.add(row.dataset.u); annSaveRead(r); row.classList.remove("new"); annBadge(); } };
@@ -5796,10 +5808,14 @@ function coBar(sym, d){
     ${P?`<button class="btn" id="cbAl" title="Get told when the price crosses a level">🔔 Alert${na?` <small>(${na})</small>`:""}</button>`:""}
     ${P?`<button class="btn" data-post="co:${esc(sym)}" title="Make a LinkedIn or Instagram post about ${esc(sym)}">📣 Post</button>`:""}
     ${P?`<a class="btn" href="#/compare?s=${esc(sym)}" title="Compare its price performance with the index and other shares">⚖ Compare</a>`:""}
+    ${P?`<button class="btn" id="cbPf" title="Add ${esc(sym)} to your own portfolio and see its risk and return together with your other picks">🧺 Add to portfolio</button>`:""}
     <a class="btn" href="#/c/${esc(sym)}/${m==="trader"?"summary":"tech"}">${m==="trader"?"📊 Results":"📈 Chart"}</a></div>`;
   head.after(bar); { const hd=document.querySelector("header"); if(hd) bar.style.top=(hd.offsetHeight+6)+"px"; }
   $("#cbStar").onclick=()=>{ S.watch.has(sym)?S.watch.delete(sym):S.watch.add(sym); saveWatch(); toast(S.watch.has(sym)?`${sym} added to your list (it leads the Overview)`:`${sym} removed from your list`); bar.remove(); coBar(sym,d); };
   if($("#cbAl")) $("#cbAl").onclick=()=>alertDialog(sym);
+  if($("#cbPf")) $("#cbPf").onclick=()=>{ const K=S.pf=S.pf||{set:null,built:null,view:"build"}; K.mine=K.mine||{amount:1000000, horizon:12, holdings:[], name:"My picks", how:"equal"};
+    const M=K.mine; if(!M.holdings.some(h=>h.sym===sym)){ M.holdings.push({sym,w:0}); const n=M.holdings.length; M.holdings.forEach(h=>h.w=1/n); M.how="equal"; }
+    toast(`${sym} added: ${M.holdings.length} share${M.holdings.length>1?"s":""} in your picks`); location.hash="#/portfolio/picks"; };
 }
 // the desk at the top of the Overview: your list, then a few short idea lists for the chosen view
 function deskMount(replace){
@@ -5844,7 +5860,8 @@ function deskMount(replace){
     <div class="dw">${w.length?w.map(s=>card(by[s])).join(""):`<div class="dke">☆ <b>Follow</b> any company (button under its name, or the star in Companies) and it appears here with ${m==="trader"?"its live price, trend and RSI":"its P/E, yield and profit growth"}.</div>`}</div>
     ${(()=>{ const rd=annRead(), mine=(ANN.data&&ANN.data.items||[]).filter(a=>S.watch.has(a.sym)).slice(0,4); return mine.length?`<div class="dan"><h4>📢 Latest from companies you follow <a href="#/announcements" class="small" style="font-weight:400" onclick="EV.f.who='mine'">all</a></h4>${mine.map(a=>annRow(a,rd,false)).join("")}</div>`:""; })()}
     ${L.length?`<div class="dls">${L.join("")}</div>`:(m==="trader"&&!P?`<div class="muted small" style="padding:6px 2px">🔒 Trader lists need your prices — <a href="#" id="dkUnlock">Show prices</a>.</div>`:"")}`;
-  const ph=app.querySelector(".pagehead"); if(old) old.replaceWith(el); else if(ph) ph.after(el); else app.prepend(el);
+  const ph=app.querySelector(".pagehead"), h1=app.querySelector(":scope>h1"), lead=h1&&h1.nextElementSibling&&h1.nextElementSibling.matches("p.lead")?h1.nextElementSibling:h1;
+  if(old) old.replaceWith(el); else if(ph) ph.after(el); else if(lead) lead.after(el); else app.prepend(el);
   $("#dkSw").onclick=e=>{ e.preventDefault(); setMode(feMode()==="trader"?"investor":"trader"); };
   if($("#dkUnlock")) $("#dkUnlock").onclick=e=>{ e.preventDefault(); showUnlock(); };
 }
@@ -6200,23 +6217,28 @@ function todayMarket(){
       <div id="idxIntra"></div></div></div>
     ${marketHeat()}
     <div class="cols2" id="lmLists" style="margin-bottom:14px">
-      ${card(SX?"Moving the KSE-100":"Moving the index",`${SX?"KSE-100 ":""}points each stock added or took away ${LS.word}`,`<div class="ptg"><div><div class="pth u">▲ Added points</div><ul class="list">${pushUp.map(ptsLi).join("")||'<li class="muted">–</li>'}</ul></div><div><div class="pth d">▼ Took points away</div><ul class="list">${pushDn.map(ptsLi).join("")||'<li class="muted">–</li>'}</ul></div></div>`)}
-      ${card("Unusual volume","trading at 2× or more its normal pace, at least Rs 20m traded",`<ul class="list rich">${spikes.map(r=>li(r,x=>`${valTxt(x)}${rng(x)} ${readMove(x)}`)).join("")||`<li class="muted">${sessionFrac()<0.15?"Shown after the first hour of trading":"Nothing unusual so far today"}</li>`}</ul>`)}
       ${card("Biggest gainers","stocks with at least Rs 10m traded",`<ul class="list rich">${gain.map(r=>li(r,x=>`${valTxt(x)}${rng(x)} ${readMove(x)}`)).join("")||'<li class="muted">None</li>'}</ul>`)}
       ${card("Biggest losers","stocks with at least Rs 10m traded",`<ul class="list rich">${lose.map(r=>li(r,x=>`${valTxt(x)}${rng(x)} ${readMove(x)}`)).join("")||'<li class="muted">None</li>'}</ul>`)}
+      ${card(SX?"Moving the KSE-100":"Moving the index",`${SX?"KSE-100 ":""}points each stock added or took away ${LS.word}`,`<div class="ptg"><div><div class="pth u">▲ Added points</div><ul class="list">${pushUp.map(ptsLi).join("")||'<li class="muted">–</li>'}</ul></div><div><div class="pth d">▼ Took points away</div><ul class="list">${pushDn.map(ptsLi).join("")||'<li class="muted">–</li>'}</ul></div></div>`)}
       ${card("Most active","by value traded",(()=>{ const L=x=>`<ul class="list rich">${x.map(r=>li(r,y=>`${fmtVol(y.volume)} shares · ${valTxt(y)}${rng(y)} ${readMove(y)}`)).join("")}</ul>`, h=Math.ceil(active.length/2); return `<div class="ptg">${L(active.slice(0,h))}${L(active.slice(h))}</div>`; })(),true)}
-      ${card("How to read this","",`<ul class="small" style="margin:0 0 0 18px;line-height:1.7;columns:2 340px;column-gap:36px">
+      ${card("Unusual volume","trading at 2× or more its normal pace, at least Rs 20m traded",`<ul class="list rich">${spikes.map(r=>li(r,x=>`${valTxt(x)}${rng(x)} ${readMove(x)}`)).join("")||`<li class="muted">${sessionFrac()<0.15?"Shown after the first hour of trading":"Nothing unusual so far today"}</li>`}</ul>`)}
+      <details class="card mk-how" style="grid-column:1/-1"><summary class="hd">How to read these lists <small>normal pace, buying interest, index points</small></summary><div class="bd"><ul class="small" style="margin:0 0 0 18px;line-height:1.7;columns:2 340px;column-gap:36px">
         <li><b>Normal pace</b>: today's volume compared with what the stock usually trades by this time of day (20-day average). 2× means twice as busy as usual.</li>
         <li><b>Buying interest</b>: price up 1%+ on heavy trading (1.5× normal or more). <b>Selling pressure</b>: price down 1%+ on heavy trading.</li>
         <li><b>Big move on light trading</b>: a 2%+ move with little volume, which is easier to reverse.</li>
         <li><b>Moving the index</b>: index points from each stock's price change × its weight in the KSE-100.</li>
-        <li>Lists skip stocks with tiny turnover so a handful of shares can't look "unusual".</li></ul>`,true)}
+        <li>Lists skip stocks with tiny turnover so a handful of shares can't look "unusual".</li></ul></div></details>
     </div>`;
 }
 
+
+function homeJump(){                         // the portal's main tools, one click from home
+  const J=[["#/results","📊","Results season","who reported, profit movers"],["#/analysis/screener","🔎","Screener","find shares by your rules"],["#/portfolio","🧺","Build a portfolio","from amount, tenure and goal"],["#/risk","⚖️","Risk & return","every share's risk and return"],["#/announcements","📣","Announcements","company news and events"],["#/learn","🎓","Learn","lessons with live examples"]];
+  return `<nav class="hj" aria-label="Main tools">${J.map(([h,i,t,d])=>`<a href="${h}"><span>${i}</span><b>${t}</b><small>${d}</small></a>`).join("")}</nav>`;
+}
 function market(){
   const ix=S.data.index||{}, t=ix.tech, br=ix.breadth||{};
-  $("#app").innerHTML = `<h1>${selIx()?`${esc(selIx().label)} market`:"KSE-100 market"}</h1>${todayMarket()}<p class="lead">${t?`Closing data to ${dateTxt(t.asOf)}. ${t.history?.since?`Index history: PSX's official daily closes since ${dateTxt(t.history.since)}.`:""}`:"The index history builds up daily from the day the private copy was set up; the chart appears after 30 trading sessions."}</p>
+  $("#app").innerHTML = `<h1>${selIx()?`${esc(selIx().label)} market`:"KSE-100 market"}</h1>${homeJump()}${todayMarket()}<p class="lead">${t?`Closing data to ${dateTxt(t.asOf)}. ${t.history?.since?`Index history: PSX's official daily closes since ${dateTxt(t.history.since)}.`:""}`:"The index history builds up daily from the day the private copy was set up; the chart appears after 30 trading sessions."}</p>
     ${t?`<div class="card" style="margin-bottom:14px"><div class="bd"><div style="display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline"><b style="font-size:16px">Daily chart and trend</b><span class="badge ${t.trend==="Uptrend"?"ok":t.trend==="Downtrend"?"warn":""}">${esc(t.trend||"")}</span></div>${retChips(t)}
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div class="legend" style="margin:0"><span style="--c:var(--series)">Index</span><span style="--c:var(--unc)">50-day average</span><span style="--c:var(--con)">200-day average</span><span style="--c:var(--ink-2)">Volume (KSE-100 stocks)</span></div><span class="rng" id="idxRng" style="margin-left:auto"></span></div><div class="chart" id="idxChart"></div>
       <div class="sec">What the chart shows</div><ul class="points">${(t.summary||[]).slice(1,6).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>${historyCard(t.history,"index")}`:""}
@@ -7163,8 +7185,10 @@ async function anGet(path){ try{ return await getJSON(path); }catch(e){ return n
 function analysisPage(tab){
   tab=AN_TABS.some(t=>t[0]===tab)?tab:"screener";
   const P=PRIVATE()&&S.pw, needPx=["screener","rotation","breadth"].includes(tab);
-  $("#app").innerHTML=`<h1>Analysis</h1><p class="lead">Find shares, follow sector leadership, read the market's internal strength, track who is buying and selling, and see the economy behind the market.</p>
-    <div class="tabs">${AN_TABS.map(([k,t])=>`<a href="#/analysis/${k}" class="${k===tab?"on":""}">${t}</a>`).join("")}</div>
+  const scr=tab==="screener";
+  $("#app").innerHTML=(scr?`<h1>Screener</h1><p class="lead">Find shares by your own rules: valuation, results, dividends, trend and trading. Tick a few and compare them, or take them to <a href="#/risk">the risk & return table</a> to build a portfolio.</p>`
+    :`<h1>Market internals</h1><p class="lead">Read the market's internal strength, follow sector leadership, track who is buying and selling, and see the economy behind the market.</p>
+    <div class="tabs">${AN_TABS.filter(t=>t[0]!=="screener").map(([k,t])=>`<a href="#/analysis/${k}" class="${k===tab?"on":""}">${t}</a>`).join("")}</div>`)+`
     <div id="anBody">${needPx&&!P?`<div class="lock">🔒 This view needs your prices — <button class="btn primary" onclick="showUnlock()">Show prices</button></div>`:'<div class="muted small">Loading…</div>'}</div>`;
   if(needPx&&!P) return;
   ({screener:anScreener, rotation:anRotation, breadth:anBreadth, flows:anFlows, economy:anEconomy})[tab]();
