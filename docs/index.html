@@ -143,6 +143,28 @@ body{margin:0}
 .pf-pre{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px} .pf-pre-l{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2);margin-right:4px}
 .pf-pc{display:flex;align-items:center;gap:7px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font:inherit;font-size:13.5px;cursor:pointer;color:var(--ink)} .pf-pc:hover{border-color:var(--accent,#1a5fc0)} .pf-pc.on{background:var(--accent,#1a5fc0);border-color:var(--accent,#1a5fc0);color:#fff} .pf-pc b{font-weight:600}
 .pf-pred{padding:10px 14px;border-radius:10px;background:color-mix(in srgb,var(--accent,#1a5fc0) 8%,transparent);font-size:13.5px;margin:12px 0}
+.pf-modes button{padding:8px 12px}
+.pf-f .pf-seg{align-self:flex-start;width:max-content;max-width:100%;flex-wrap:wrap}
+.pf-sect{padding:16px 0;border-bottom:1px solid var(--line)} .pf-sect:first-child{padding-top:4px} .pf-sh{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.pf-no{flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent,#1a5fc0);color:#fff;display:grid;place-items:center;font-weight:700} .pf-sh b{display:block;font-size:16px} .pf-sh small{color:var(--ink-2);font-size:12.5px}
+.pf-sb{padding-left:40px} .pf-g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px 28px}
+.pf-amt{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden;max-width:320px} .pf-amt span{padding:0 10px;color:var(--ink-2);font-weight:600;border-right:1px solid var(--line);align-self:stretch;display:grid;place-items:center;background:var(--surface-2,#f5f6f8)}
+.pf-amt input{border:0!important;font-size:20px!important;font-weight:700;padding:9px 12px!important;width:100%;outline:none;font-variant-numeric:tabular-nums}
+.pf-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px} .pf-chips button,.pf-exs button{padding:5px 11px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink)} .pf-chips button:hover,.pf-exs button:hover{border-color:var(--accent,#1a5fc0)} .pf-chips button.on{background:var(--accent,#1a5fc0);border-color:var(--accent,#1a5fc0);color:#fff}
+.pf-exs button.on{background:color-mix(in srgb,#c0392b 12%,transparent);border-color:#c0392b;text-decoration:line-through} .pf-exs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pf-words{font-style:normal;font-size:12px;color:var(--ink-2);margin-top:2px} .pf-mo{font-size:12.5px;color:var(--ink-2);margin-top:6px;display:flex;align-items:center;gap:6px} .pf-mo input{width:64px!important;padding:4px 6px!important;font-size:13px!important}
+.pf-rg{display:flex;align-items:center;gap:12px;max-width:360px} .pf-rg input{flex:1;accent-color:var(--accent,#1a5fc0)} .pf-rg output{min-width:52px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;font-size:15px}
+.pf-sw{display:flex;align-items:center;gap:10px;font-weight:500;color:var(--ink);cursor:pointer} .pf-sw input{position:absolute;opacity:0} .pf-sw span{width:38px;height:22px;border-radius:11px;background:var(--line);position:relative;transition:background .15s;flex:none}
+.pf-sw span::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.2)} .pf-sw input:checked+span{background:var(--accent,#1a5fc0)} .pf-sw input:checked+span::after{left:19px} .pf-sw input:focus-visible+span{outline:2px solid var(--accent,#1a5fc0);outline-offset:2px}
+.pf-det{margin-top:12px} .pf-det summary{cursor:pointer;font-weight:600;font-size:13.5px;color:var(--ink-2)} .pf-adv{padding:14px 0 0;margin:0} .pf-adv .pf-g2{margin-top:12px}
+.pf-build{padding-top:16px} .btn.big{padding:11px 22px;font-size:15px}
+.pf-goals{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.pf-goal{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font:inherit;cursor:pointer;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+.pf-goal:hover{border-color:var(--accent,#1a5fc0);box-shadow:0 4px 14px rgba(0,0,0,.07)} .pf-goal b{font-size:14.5px} .pf-goal small{font-size:12.5px;color:var(--ink-2);line-height:1.45} .pf-goal em{font-style:normal;margin-top:4px} .pf-gi{font-size:22px}
+.pf-goal.main{background:color-mix(in srgb,var(--accent,#1a5fc0) 7%,var(--surface));border-color:color-mix(in srgb,var(--accent,#1a5fc0) 40%,var(--line))} .pf-goal.on{outline:2px solid var(--accent,#1a5fc0)}
+.pf-head{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px} .pf-head>div{flex:1 1 300px;display:flex;flex-direction:column;gap:2px;padding:14px 16px;border-radius:12px;background:color-mix(in srgb,#2f9e6b 9%,transparent);font-size:13px;color:var(--ink-2)}
+.pf-head b{font-size:28px;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.2} .pf-head .pf-head-bad{flex:0 1 280px;background:color-mix(in srgb,#c0392b 7%,transparent)} .pf-head-bad b{font-size:22px}
+@media(max-width:640px){ .pf-sb{padding-left:0} .pf-g2{grid-template-columns:1fr} .pf-modes{flex-wrap:wrap} }
 /* portfolio builder */
 .pf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px 16px}
 .pf-f{display:flex;flex-direction:column;gap:4px;font-size:13px} .pf-f>span{font-weight:600;color:var(--ink-2)} .pf-f i{font-style:normal;font-size:11.5px;color:var(--ink-2)}
@@ -4987,35 +5009,65 @@ function pfTableHTML(P, edit){
 }
 function pfFormHTML(set){
   const secs=[...new Set(((S.data&&S.data.all)||[]).map(r=>r.sector).filter(Boolean))].sort();
-  const f=(id,l,inp,hint="")=>`<label class="pf-f"><span>${l}</span>${inp}${hint?`<i>${hint}</i>`:""}</label>`;
-  const num=(id,v,min,max,step=1)=>`<input type="number" id="${id}" value="${v}" min="${min}" max="${max}" step="${step}">`;
+  const f=(l,inp,hint="")=>`<div class="pf-f"><span>${l}</span>${inp}${hint?`<i>${hint}</i>`:""}</div>`;
   const seg=(id,opts,v)=>`<span class="seg pf-seg" data-pfseg="${id}">${opts.map(([k,l])=>`<button type="button" data-v="${k}" class="${String(v)===String(k)?"on":""}">${l}</button>`).join("")}</span>`;
-  return `<form class="card pf-form" id="pfForm"><div class="bd"><div class="pf-grid">
-    ${f("pfName","Name",`<input id="pfName" value="${esc(set.name)}" maxlength="40">`)}
-    ${f("pfAmt","Amount to invest (Rs)",num("pfAmt",set.amount,10000,1e10,10000))}
-    ${f("","Style",seg("style",[["investor","Investor"],["trader","Trader"]],set.style),"investor: quality, value, dividends · trader: trend, momentum, liquidity")}
-    ${f("","Risk level",seg("risk",[["low","Low"],["medium","Medium"],["high","High"]],set.risk),"limit on yearly ups and downs: 14% · 20% · 30%")}
-    ${f("pfTarget","Target return (% a year)",num("pfTarget",set.target,0,100,1))}
-    ${f("pfHz","Time horizon (months)",num("pfHz",set.horizon,1,120,1))}
-    ${f("pfN","Number of shares",num("pfN",set.n,3,30,1))}
-    ${f("pfMaxW","Most in one share (%)",num("pfMaxW",set.maxW,5,50,1))}
-    ${f("pfMaxS","Most in one sector (%)",num("pfMaxS",set.maxSec,10,100,5))}
-    ${f("pfMinV","Least traded a day (Rs m)",num("pfMinV",set.minVal,0,500,1),"so you can buy and sell easily")}
-    ${f("","Choose from",seg("uni",[["KSE100","KSE-100"],["KSE30","KSE-30"],["ALLSHR","All shares"]],set.uni))}
-    ${f("pfRf","Safe rate (% a year)",num("pfRf",set.rf,0,40,0.25),PFS.rfUser?`your own rate · <a href="#" id="pfRfReset">use the ${pfRateTxt()}</a>`:pfRateTxt())}
-    ${f("pfErp","Extra return for share risk (%)",num("pfErp",set.erp,0,20,0.5),"equity risk premium")}
-    <label class="pf-f pf-chk"><input type="checkbox" id="pfSh" ${set.shariah?"checked":""}> Shariah-compliant only (KMI)</label>
-    ${f("pfFocus","Picks favour",`<select id="pfFocus">${[["balanced","Balanced: quality and value"],["dividend","Dividends"],["growth","Profit growth"],["value","Cheap valuation"],["defensive","Calm, low-beta shares"]].map(([k,l])=>`<option value="${k}" ${(set.focus||"balanced")===k?"selected":""}>${l}</option>`).join("")}</select>`,"for investor style")}
-    ${f("pfEx","Leave out sectors",`<select id="pfEx" multiple size="4">${secs.map(s=>`<option ${set.excl.includes(s)?"selected":""}>${esc(s)}</option>`).join("")}</select>`,"Ctrl-click to pick several")}
-  </div><div class="pf-acts"><button class="btn primary" id="pfGo">Build portfolio</button><button type="button" class="btn" id="pfReset">Reset</button></div></div></form>`;
+  const sec=(no,t,sub,body,cls="")=>`<section class="pf-sect ${cls}"><div class="pf-sh"><span class="pf-no">${no}</span><div><b>${t}</b><small>${sub}</small></div></div><div class="pf-sb">${body}</div></section>`;
+  return `<form class="card pf-form" id="pfForm"><div class="bd">
+    ${sec(1,"Your money","How much, and for how long",`<div class="pf-g2">${f("Amount to invest",pfAmtHTML("pfAmt",set.amount))}${f("How long will you stay invested?",pfMoHTML("pfHz",set.horizon))}</div>`)}
+    ${sec(2,"Your approach","How you invest and how much risk you accept",`<div class="pf-g2">
+      ${f("Style",seg("style",[["investor","📈 Investor"],["trader","⚡ Trader"]],set.style),"Investor: quality, value, dividends, held for longer · Trader: trend, momentum, heavily traded")}
+      ${f("Risk you can live with",seg("risk",[["low","🟢 Low"],["medium","🟡 Medium"],["high","🔴 High"]],set.risk),"Yearly ups and downs kept within about 14% · 20% · 30%")}
+      ${f("Picks favour",seg("focus",[["balanced","Balanced"],["dividend","Dividends"],["growth","Growth"],["value","Value"],["defensive","Calm"]],set.focus||"balanced"),"What the share picker weighs most (investor style)")}
+      ${f("Target return a year",pfRange("pfTarget",set.target,0,50,1,"%"),"Used only to tell you whether the portfolio can reach it")}</div>`)}
+    ${sec(3,"Which shares","Where to pick from",`<div class="pf-g2">
+      ${f("Choose from",seg("uni",[["KSE100","KSE-100"],["KSE30","KSE-30"],["ALLSHR","All shares"]],set.uni))}
+      ${f("Shariah",`<label class="pf-sw"><input type="checkbox" id="pfSh" ${set.shariah?"checked":""}><span></span> KMI-compliant shares only</label>`)}</div>
+      <details class="pf-det" ${set.excl.length?"open":""}><summary>Leave out sectors${set.excl.length?` (${set.excl.length})`:""}</summary><div class="pf-exs">${secs.map(x=>`<button type="button" data-pfex="${esc(x)}" class="${set.excl.includes(x)?"on":""}">${esc(secName(x))}</button>`).join("")}</div></details>`)}
+    ${sec(4,"Spread the risk","Limits that stop one share or sector from dominating",`<div class="pf-g2">
+      ${f("Number of shares",pfRange("pfN",set.n,3,30,1),"8 to 15 spreads risk well")}
+      ${f("Most in one share",pfRange("pfMaxW",set.maxW,5,50,1,"%"))}
+      ${f("Most in one sector",pfRange("pfMaxS",set.maxSec,10,100,5,"%"))}
+      ${f("Least traded a day",pfRange("pfMinV",set.minVal,0,100,1," m"),"Rs million a day, so you can buy and sell easily")}</div>`)}
+    <details class="pf-det pf-adv"><summary>Assumptions (advanced)</summary><div class="pf-g2">
+      ${f("Safe rate (% a year)",`<input type="number" id="pfRf" value="${set.rf}" min="0" max="40" step="0.25">`,PFS.rfUser?`your own rate · <a href="#" id="pfRfReset">use the ${pfRateTxt()}</a>`:pfRateTxt())}
+      ${f("Extra return for share risk (%)",`<input type="number" id="pfErp" value="${set.erp}" min="0" max="20" step="0.5">`,"equity risk premium, used for expected return")}
+      ${f("Portfolio name",`<input id="pfName" value="${esc(set.name)}" maxlength="40">`)}</div></details>
+    <div class="pf-acts pf-build"><button class="btn primary big" id="pfGo">Build my portfolio →</button><button type="button" class="linkbtn" id="pfReset">Start over</button></div></div></form>`;
 }
 function pfReadForm(){
   const v=id=>$("#"+id), n=(id,d)=>{ const x=parseFloat(v(id).value); return isFinite(x)?x:d; }, s=PFS.set;
   document.querySelectorAll("[data-pfseg]").forEach(g=>{ const on=g.querySelector(".on"); if(on) s[g.dataset.pfseg]=on.dataset.v; });
-  Object.assign(s,{name:(v("pfName").value||"My portfolio").trim().slice(0,40), amount:pfClamp(n("pfAmt",1e6),10000,1e10), target:pfClamp(n("pfTarget",20),0,100), horizon:pfClamp(n("pfHz",12),1,120),
+  Object.assign(s,{name:(v("pfName").value||"My portfolio").trim().slice(0,40), amount:pfClamp(pfAmtVal("pfAmt"),10000,1e10), target:pfClamp(n("pfTarget",20),0,100), horizon:pfClamp(n("pfHz",12),1,120),
     n:pfClamp(Math.round(n("pfN",10)),3,30), maxW:pfClamp(n("pfMaxW",15),5,50), maxSec:pfClamp(n("pfMaxS",30),10,100), minVal:pfClamp(n("pfMinV",5),0,500), rf:(()=>{ const x=pfClamp(n("pfRf",11),0,40), P=pfPolicy(); PFS.rfUser=!P||Math.abs(x-P.r)>1e-9; return x; })(), erp:pfClamp(n("pfErp",7),0,20),
-    shariah:v("pfSh").checked, divFocus:false, focus:v("pfFocus").value, excl:[...v("pfEx").selectedOptions].map(o=>o.value)});
+    shariah:v("pfSh").checked, divFocus:false, excl:[...document.querySelectorAll("[data-pfex].on")].map(b=>b.dataset.pfex)});
   return s;
+}
+
+const pfWords=v=>v>=1e7?`${fmt(v/1e7,v%1e7?2:0)} crore`:v>=1e5?`${fmt(v/1e5,v%1e5?2:0)} lakh`:`${fmt(v,0)}`;
+const pfAmtVal=id=>{ const e=$("#"+id); const x=parseFloat(String(e?e.value:"").replace(/[^0-9.]/g,"")); return isFinite(x)?x:1e6; };
+function pfAmtHTML(id,v){
+  return `<div class="pf-amt"><span>Rs</span><input id="${id}" inputmode="numeric" autocomplete="off" value="${fmt(v,0)}" data-pfamt></div>
+    <div class="pf-chips">${[[1e5,"1 lakh"],[5e5,"5 lakh"],[1e6,"10 lakh"],[5e6,"50 lakh"],[1e7,"1 crore"]].map(([a,l])=>`<button type="button" data-pfamtset="${id}" data-v="${a}" class="${v===a?"on":""}">${l}</button>`).join("")}</div>
+    <i class="pf-words" id="${id}W">= Rs ${pfWords(v)}</i>`;
+}
+function pfMoHTML(id,v){
+  return `<div class="pf-chips">${[[3,"3 months"],[6,"6 months"],[12,"1 year"],[24,"2 years"],[36,"3 years"],[60,"5 years"]].map(([m,l])=>`<button type="button" data-pfmoset="${id}" data-v="${m}" class="${v===m?"on":""}">${l}</button>`).join("")}</div>
+    <span class="pf-mo">or <input type="number" id="${id}" value="${v}" min="1" max="120"> months</span>`;
+}
+const pfRange=(id,v,min,max,step,unit="")=>`<div class="pf-rg"><input type="range" id="${id}" value="${v}" min="${min}" max="${max}" step="${step}" data-pfout="${id}V" data-unit="${unit}"><output id="${id}V">${v}${unit}</output></div>`;
+function pfWidgetsWire(){
+  document.querySelectorAll("[data-pfamt]").forEach(i=>{ i.oninput=()=>{ const raw=i.value.replace(/[^0-9]/g,""), v=+raw||0; const pos=i.value.length-i.selectionStart; i.value=raw?fmt(v,0):""; i.setSelectionRange(i.value.length-pos,i.value.length-pos);
+    const w=$("#"+i.id+"W"); if(w) w.textContent=v?`= Rs ${pfWords(v)}`:""; document.querySelectorAll(`[data-pfamtset="${i.id}"]`).forEach(b=>b.classList.toggle("on",+b.dataset.v===v)); }; });
+  document.querySelectorAll("[data-pfamtset]").forEach(b=>b.onclick=()=>{ const i=$("#"+b.dataset.pfamtset); i.value=fmt(+b.dataset.v,0); i.oninput(); i.dispatchEvent(new Event("change")); });
+  document.querySelectorAll("[data-pfmoset]").forEach(b=>b.onclick=()=>{ const i=$("#"+b.dataset.pfmoset); i.value=b.dataset.v; i.dispatchEvent(new Event("input")); i.dispatchEvent(new Event("change")); });
+  document.querySelectorAll(".pf-mo input").forEach(i=>i.addEventListener("input",()=>document.querySelectorAll(`[data-pfmoset="${i.id}"]`).forEach(b=>b.classList.toggle("on",+b.dataset.v===+i.value))));
+  document.querySelectorAll("[data-pfout]").forEach(r=>r.addEventListener("input",()=>{ const o=$("#"+r.dataset.pfout); if(o) o.textContent=r.value+(r.dataset.unit||""); }));
+  document.querySelectorAll("[data-pfex]").forEach(b=>b.onclick=()=>b.classList.toggle("on"));
+}
+function pfHeadline(P){                      // the result in one plain sentence
+  const M=P.M, set=P.set, mo=set.horizon||12, T=pfOver(M,mo), A=set.amount, tl=mo%12===0?`${mo/12} year${mo>12?"s":""}`:`${mo} month${mo>1?"s":""}`;
+  return `<div class="pf-head"><div><span>Rs ${pfWords(A)} in ${P.holdings.length} shares${1-M.eq>0.005?` + ${pfPct(1-M.eq,0)} cash`:""} could grow to about</span><b>${pfRs(A*(1+T.r))}</b><span>in ${tl} · likely ${pfRs(A*(1+T.lo))} to ${pfRs(A*(1+T.hi))}</span></div>
+    <div class="pf-head-bad"><span>In a bad ${mo>=12?"year":"period"} (1 in 20)</span><b>${pfRs(A*(1+T.bad))}</b><span>${T.bad<0?`${pfRs(-T.bad*A)} below what you put in`:"still above what you put in"}</span></div></div>`;
 }
 function pfSavedHTML(){
   const L=pfAll(), by=pfRows(), lv=((S.data.index||{}).live||{}).level;
@@ -5078,17 +5130,20 @@ function pfQuickBuild(amount,mo){            // three ready portfolios from just
 }
 function pfQuickHTML(){
   const q=PFS.quick||{amount:1000000,mo:12}, L=PFS.quickRes;
-  let html=`<form class="card pf-form" id="pfQForm"><div class="bd"><div class="pf-qrow">
-      <label class="pf-f"><span>Amount to invest (Rs)</span><input type="number" id="pfQAmt" value="${q.amount}" min="10000" step="10000"></label>
-      <label class="pf-f"><span>Tenure (months)</span><input type="number" id="pfQMo" value="${q.mo}" min="1" max="120"></label>
-      <button class="btn primary" id="pfQGo">Show my options</button></div>
-      <p class="note" style="margin:8px 0 0">The portal builds a low, medium and high risk portfolio for you${q.mo<6?" (under 6 months it uses trader picks: trend and momentum)":" (6 months or more uses investor picks: quality, value and dividends)"} and shows the most return each can aim for.</p></div></form>`;
+  let html=`<form class="card pf-form" id="pfQForm"><div class="bd">
+      <section class="pf-sect"><div class="pf-sh"><span class="pf-no">1</span><div><b>Your money</b><small>How much, and for how long</small></div></div>
+        <div class="pf-sb pf-g2"><div class="pf-f"><span>Amount to invest</span>${pfAmtHTML("pfQAmt",q.amount)}</div><div class="pf-f"><span>How long will you stay invested?</span>${pfMoHTML("pfQMo",q.mo)}</div></div></section>
+      <section class="pf-sect"><div class="pf-sh"><span class="pf-no">2</span><div><b>What do you want from it?</b><small>Pick one: the portal chooses the shares and weights for you</small></div></div>
+        <div class="pf-sb pf-goals">
+          <button type="submit" class="pf-goal main ${L?"on":""}" id="pfQGo"><span class="pf-gi">⚖️</span><b>Compare low, medium and high risk</b><small>See the most return each risk level can aim for, side by side</small></button>
+          ${Object.entries(PF_PRESETS).map(([k,p])=>`<button type="button" class="pf-goal" data-pfp="${k}"><span class="pf-gi">${p.i}</span><b>${p.l}</b><small>${p.d}</small><em class="rk-tag ${p.s.risk==="low"?"calm":p.s.risk==="high"?"hot":""}">${PF_RISK[p.s.risk].l} risk</em></button>`).join("")}
+        </div></section></div></form>`;
   if(L){ const best=L.reduce((a,P,i)=>P.holdings.length&&P.M.ret>(L[a].M?L[a].M.ret:-1)?i:a,0);
     html+=`<div class="pf-q">${L.map((P,i)=>{ if(!P.holdings.length) return `<div class="card pf-qc"><div class="bd muted">No shares fit ${PF_RISK[P.set.risk].l.toLowerCase()} risk right now.</div></div>`;
       const M=P.M, T=pfOver(M,q.mo), k=P.set.risk, X=pfTips(P,{noTarget:true,quick:true}), tw=(l,key)=>`<span class="pf-tw" tabindex="0">${l} <em class="pf-i">i</em><span class="pf-tip" role="tooltip">${X[key]}</span></span>`;
       return `<div class="card pf-qc ${i===best?"best":""}"><div class="bd">
         <div class="pf-qh"><b>${PF_RISK[k].l} risk</b>${i===best?`<span class="pill">Highest return</span>`:""}</div>
-        <div class="pf-qr"><b>${pfPct(T.r)}</b><span>in ${q.mo} month${q.mo>1?"s":""} · about ${pfRs(T.r*q.amount)}</span></div>
+        <div class="pf-qr"><b>${pfRs(q.amount*(1+T.r))}</b><span>expected after ${q.mo%12===0?`${q.mo/12} year${q.mo>12?"s":""}`:`${q.mo} month${q.mo>1?"s":""}`} · ${pfPct(T.r)} · ${T.r>=0?"+":"−"}${pfRs(Math.abs(T.r*q.amount))}</span></div>
         <div class="pf-qm">${tw("A year","ret")}<b>${pfPct(M.ret)}</b>${tw("Risk","vol")}<b>${pfPct(M.vol)}</b>
           ${tw("Likely range","over")}<b>${pfPct(T.lo,0)} to ${pfPct(T.hi,0)}</b>${tw("Bad case (1 in 20)","bad")}<b class="${T.bad<0?"pd":""}">${pfPct(T.bad,0)} · ${pfRs(Math.abs(T.bad)*q.amount)}${T.bad<0?" lost":" gain"}</b>
           ${tw("Beta","beta")}<b>${fmt(M.beta,2)}</b>${tw("Cash kept","cash")}<b>${pfPct(1-M.eq,0)}</b></div>
@@ -5098,7 +5153,7 @@ function pfQuickHTML(){
   return html;
 }
 function pfModeBar(cur){
-  return `<span class="seg pf-modes"><button data-pfm="quick" class="${cur==="quick"?"on":""}">Quick</button><button data-pfm="detail" class="${cur==="detail"?"on":""}">Detailed</button><button data-pfm="picks" class="${cur==="picks"?"on":""}">Your own picks</button><button data-pfm="saved" class="${cur==="saved"?"on":""}">My portfolios (${pfAll().length})</button></span>`;
+  return `<span class="seg pf-modes"><button data-pfm="quick" class="${cur==="quick"?"on":""}" title="Amount and tenure only: ready-made portfolios">✨ Quick start</button><button data-pfm="detail" class="${cur==="detail"?"on":""}" title="Set every rule yourself">⚙️ Customise</button><button data-pfm="picks" class="${cur==="picks"?"on":""}" title="Choose the companies yourself">✋ Pick your own</button><button data-pfm="saved" class="${cur==="saved"?"on":""}">📁 My portfolios (${pfAll().length})</button></span>`;
 }
 function pfModeWire(){
   document.querySelectorAll("[data-pfm]").forEach(b=>b.onclick=()=>{ const m=b.dataset.pfm;
@@ -5114,18 +5169,18 @@ function picksPage(){
   app.innerHTML=`<div class="pagehead"><div><h1>Your own picks</h1><p class="lead">Choose the companies you like; see the return you can expect, the risk you take, the bad case and how well it is spread.</p></div><div class="phr">${pfModeBar("picks")}</div></div>
     <div class="card pf-form"><div class="bd"><div class="pf-qrow">
       <label class="pf-f"><span>Name</span><input id="pkName" value="${esc(K.name)}" maxlength="40"></label>
-      <label class="pf-f"><span>Amount (Rs)</span><input type="number" id="pkAmt" value="${K.amount}" min="10000" step="10000"></label>
-      <label class="pf-f"><span>Tenure (months)</span><input type="number" id="pkMo" value="${K.horizon}" min="1" max="120"></label>
+      <div class="pf-f"><span>Amount</span>${pfAmtHTML("pkAmt",K.amount)}</div>
+      <div class="pf-f"><span>How long</span>${pfMoHTML("pkMo",K.horizon)}</div>
       <label class="pf-f pk-add"><span>Add companies</span><span class="pk-addrow"><input id="pkSym" list="pkSyms" placeholder="Type a symbol or name, press Enter"><button class="btn primary" id="pkAdd">Add</button></span></label>
       <datalist id="pkSyms">${((S.data.all||[]).filter(r=>r.price>0)).map(r=>`<option value="${esc(r.sym)}">${esc(r.name||"")}</option>`).join("")}</datalist></div>
       <div class="pf-acts"><span class="muted small">Weights:</span><span class="seg"><button data-pkhow="equal" class="${K.how==="equal"?"on":""}">Equal</button><button data-pkhow="risk" class="${K.how==="risk"?"on":""}">Steadier shares get more</button><button data-pkhow="mcap" class="${K.how==="mcap"?"on":""}">By company size</button></span>
         ${K.holdings.length?`<button class="linkbtn" id="pkClear">Clear all</button>`:""}</div></div></div>
     ${P?`<div class="card pf-res"><div class="hd"><span>${esc(K.name)} <small>${P.holdings.length} shares · ${pfRs(K.amount)}</small></span><span style="margin-left:auto"><button class="btn primary" id="pkSave">Save</button></span></div>
-      <div class="bd">${pfMetricsHTML(P,{picks:true})}${pfTableHTML(P,true)}
+      <div class="bd">${pfHeadline(P)}${pfMetricsHTML(P,{picks:true})}${pfTableHTML(P,true)}
       <p class="note">Estimates, not advice. Safe rate = ${pfRateTxt()}. Expected return = safe rate + beta × extra return for share risk (${fmt(set.rf,1)}% + β × ${fmt(set.erp,1)}%). Risk uses each share's last year of daily price moves and its beta to the KSE-100. Type a weight to change it; the rest stay in proportion.</p></div></div>`
     :`<div class="card"><div class="bd muted">Add two or more companies above to see the portfolio's return and risk.</div></div>`}`;
-  pfModeWire();
-  const save=()=>{ K.name=($("#pkName").value||"My picks").trim().slice(0,40); K.amount=pfClamp(parseFloat($("#pkAmt").value)||1e6,10000,1e10); K.horizon=pfClamp(Math.round(parseFloat($("#pkMo").value)||12),1,120); };
+  pfModeWire(); pfWidgetsWire();
+  const save=()=>{ K.name=($("#pkName").value||"My picks").trim().slice(0,40); K.amount=pfClamp(pfAmtVal("pkAmt"),10000,1e10); K.horizon=pfClamp(Math.round(parseFloat($("#pkMo").value)||12),1,120); };
   const reweigh=()=>{ const H=K.holdings; if(!H.length) return; const f=K.how==="risk"?(h=>1/pfVol(by[h.sym])):K.how==="mcap"?(h=>Math.max(1,by[h.sym].mcap||1)):(()=>1); const t=H.reduce((a,h)=>a+f(h),0); H.forEach(h=>h.w=f(h)/t); };
   ["pkName","pkAmt","pkMo"].forEach(id=>$("#"+id).onchange=()=>{ save(); picksPage(); });
   const add=()=>{ const raw=($("#pkSym").value||"").trim().toUpperCase(); const r=by[raw]||(S.data.all||[]).find(x=>x.price>0&&(x.name||"").toUpperCase()===raw);
@@ -5155,7 +5210,9 @@ function pfPresetsHTML(){
   return `<div class="pf-pre"><span class="pf-pre-l">Presets</span>${Object.entries(PF_PRESETS).map(([k,p])=>`<button class="pf-pc ${cur===k&&PFS.built?"on":""}" data-pfp="${k}" title="${esc(p.d)}"><span>${p.i}</span><b>${p.l}</b></button>`).join("")}</div>`;
 }
 function pfApplyPreset(k){
-  const p=PF_PRESETS[k], c=PFS.set||pfDefaults(), q=PFS.mode==="quick"&&PFS.quick;
+  const p=PF_PRESETS[k], c=PFS.set||pfDefaults(); let q=PFS.mode==="quick"&&PFS.quick;
+  if(PFS.mode==="quick"&&$("#pfQAmt")) q={amount:pfClamp(pfAmtVal("pfQAmt"),10000,1e10), mo:pfClamp(Math.round(parseFloat($("#pfQMo").value)||12),1,120)};
+  if(PFS.mode!=="quick"&&$("#pfAmt")) c.amount=pfClamp(pfAmtVal("pfAmt"),10000,1e10);
   PFS.set={...pfDefaults(), amount:q?q.amount:c.amount, horizon:q?q.mo:(c.horizon||12), rf:c.rf, erp:c.erp, ...p.s, excl:[], name:`${p.l} portfolio`, preset:k};
   const was=c.preset&&PF_PRESETS[c.preset]&&PF_PRESETS[c.preset].s.horizon;
   if(was&&!q) PFS.set.horizon=12;            // coming back from a short-term preset
@@ -5170,19 +5227,19 @@ function portfolioPage(){
   const lead=PFS.view==="saved"?"Your saved portfolios, valued at live prices.":PFS.mode==="quick"?"Enter just the amount and how long you will stay invested: see the most return each risk level can aim for.":"Set your amount, risk, target return and limits; the portal picks the shares, weights them and shows the risk you take.";
   app.innerHTML=`<div class="pagehead"><div><h1>Portfolio builder</h1><p class="lead">${lead}</p></div>
       <div class="phr">${pfModeBar(PFS.view==="saved"?"saved":PFS.mode)}</div></div>
-    ${PFS.view==="saved"?"":pfPresetsHTML()}
+    ${PFS.view==="saved"||PFS.mode==="quick"&&!(PFS.built&&PFS.fromQuick)?"":pfPresetsHTML()}
     ${PFS.view==="saved"?pfSavedHTML():PFS.mode==="quick"&&!(PFS.built&&PFS.fromQuick)?pfQuickHTML():`${PFS.fromQuick&&PFS.mode==="quick"?`<p><button class="linkbtn" id="pfBackQ">← Back to the three options</button></p>`:pfFormHTML(PFS.set)}
     ${P&&P.set.preset&&PF_PRESETS[P.set.preset]?`<div class="pf-pred"><b>${PF_PRESETS[P.set.preset].i} ${PF_PRESETS[P.set.preset].l}</b> ${PF_PRESETS[P.set.preset].d} The form above shows the settings it used: change any of them and press Build portfolio.</div>`:""}
     ${P?`<div class="card pf-res"><div class="hd"><span>${esc(P.set.name)} <small>${P.holdings.length} shares · ${pfRs(P.set.amount)} · chosen from ${P.pool} that fit your rules</small></span>
         <span style="margin-left:auto;display:flex;gap:8px"><button class="btn" id="pfEdit">${PFS.edit?"Done editing":"Edit weights"}</button><button class="btn primary" id="pfSave">${PFS.openId?"Save changes":"Save"}</button></span></div>
-      <div class="bd">${P.holdings.length?pfMetricsHTML(P)+pfTableHTML(P,PFS.edit):`<div class="pf-note warn">No shares fit all these rules. Loosen them: allow more sectors, lower the daily trading minimum, choose from all shares or pick a higher risk level.</div>`}
+      <div class="bd">${P.holdings.length?pfHeadline(P)+pfMetricsHTML(P)+pfTableHTML(P,PFS.edit):`<div class="pf-note warn">No shares fit all these rules. Loosen them: allow more sectors, lower the daily trading minimum, choose from all shares or pick a higher risk level.</div>`}
         ${PFS.edit?`<div class="pf-add"><input id="pfAddSym" list="pfSyms" placeholder="Add a share: type its symbol"><datalist id="pfSyms">${((S.data.all||[]).filter(r=>r.price>0)).map(r=>`<option value="${esc(r.sym)}">${esc(r.name||"")}</option>`).join("")}</datalist><button class="btn" id="pfAdd">Add</button>
           <label class="pf-chk small"><input type="checkbox" id="pfAutoCash" ${PFS.autoCash!==false?"checked":""}> keep cash to stay within the risk limit</label></div>`:""}
         <p class="note">Estimates, not advice. Safe rate = ${pfRateTxt()}. Expected return = safe rate + beta × extra return for share risk (${fmt(P.set.rf,1)}% + β × ${fmt(P.set.erp,1)}%). Risk uses each share's last year of daily price moves and its beta to the KSE-100. Share counts are rounded down at today's prices; the remainder stays as cash.</p></div></div>`:""}`}`;
-  pfModeWire();
+  pfModeWire(); pfWidgetsWire();
   document.querySelectorAll("[data-pfp]").forEach(b=>b.onclick=()=>{ pfApplyPreset(b.dataset.pfp); portfolioPage(); if(!PFS.built.holdings.length) toast("No shares fit this preset right now"); setTimeout(()=>{ const r=$(".pf-pred")||$(".pf-res"); if(r) r.scrollIntoView({behavior:"smooth",block:"start"}); },60); });
   if($("#pfBackQ")) $("#pfBackQ").onclick=()=>{ PFS.fromQuick=false; PFS.built=null; portfolioPage(); };
-  if($("#pfQForm")) $("#pfQForm").onsubmit=e=>{ e.preventDefault(); const amount=pfClamp(parseFloat($("#pfQAmt").value)||1e6,10000,1e10), mo=pfClamp(Math.round(parseFloat($("#pfQMo").value)||12),1,120);
+  if($("#pfQForm")) $("#pfQForm").onsubmit=e=>{ e.preventDefault(); const amount=pfClamp(pfAmtVal("pfQAmt"),10000,1e10), mo=pfClamp(Math.round(parseFloat($("#pfQMo").value)||12),1,120);
     PFS.quick={amount,mo}; PFS.quickRes=pfQuickBuild(amount,mo); portfolioPage(); };
   document.querySelectorAll("[data-pfq]").forEach(b=>b.onclick=()=>{ const Q=PFS.quickRes[+b.dataset.pfq]; PFS.set={...Q.set}; PFS.built=Q; PFS.fromQuick=true; PFS.edit=false; PFS.openId=null; PFS.autoCash=true; portfolioPage(); window.scrollTo(0,0); });
   document.querySelectorAll("[data-pfseg] button").forEach(b=>b.onclick=()=>{ b.parentNode.querySelectorAll("button").forEach(x=>x.classList.remove("on")); b.classList.add("on"); });
