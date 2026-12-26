@@ -140,6 +140,9 @@ body{margin:0}
 .lrn-card{text-decoration:none;color:var(--ink);transition:border-color .15s} .lrn-card:hover{border-color:var(--accent,#1a5fc0)} .lrn-card .bd{display:flex;flex-direction:column;gap:6px} .lrn-card b{font-size:16px} .lrn-card.done{opacity:.75}
 .lrn-gl{display:grid;gap:0} .lrn-g{display:grid;grid-template-columns:200px 1fr;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px} .lrn-g span{color:var(--ink-2)} .lrn-gl input,#lrnQ{padding:6px 10px;border:1px solid var(--line);border-radius:8px;font:inherit}
 @media(max-width:900px){ .lrn{grid-template-columns:1fr} .lrn-side{position:static;max-height:none} .lrn-g{grid-template-columns:1fr;gap:2px} .lrn-art .bd{padding:18px} }
+.pf-pre{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px} .pf-pre-l{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2);margin-right:4px}
+.pf-pc{display:flex;align-items:center;gap:7px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font:inherit;font-size:13.5px;cursor:pointer;color:var(--ink)} .pf-pc:hover{border-color:var(--accent,#1a5fc0)} .pf-pc.on{background:var(--accent,#1a5fc0);border-color:var(--accent,#1a5fc0);color:#fff} .pf-pc b{font-weight:600}
+.pf-pred{padding:10px 14px;border-radius:10px;background:color-mix(in srgb,var(--accent,#1a5fc0) 8%,transparent);font-size:13.5px;margin:12px 0}
 /* portfolio builder */
 .pf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px 16px}
 .pf-f{display:flex;flex-direction:column;gap:4px;font-size:13px} .pf-f>span{font-weight:600;color:var(--ink-2)} .pf-f i{font-style:normal;font-size:11.5px;color:var(--ink-2)}
@@ -4872,7 +4875,7 @@ const pfSaveAll=L=>{ try{ localStorage.setItem(PF_KEY, JSON.stringify(L)); retur
 const PF_RISK={low:{l:"Low",vol:0.14,maxBeta:1.0,maxVol:0.35,k:1},medium:{l:"Medium",vol:0.20,maxBeta:1.4,maxVol:0.6,k:0.6},high:{l:"High",vol:0.30,maxBeta:9,maxVol:9,k:0.2}};
 const PF_MKT_VOL=0.20;                      // KSE-100's usual yearly volatility, used for the market part of portfolio risk
 function pfDefaults(){ return {name:"My portfolio", amount:1000000, style:feMode()==="trader"?"trader":"investor", risk:"medium", target:20, n:10, maxW:15, maxSec:30,
-  shariah:false, divFocus:false, uni:"KSE100", minVal:5, rf:(pfPolicy()||{}).r??postRate()??11, erp:7, horizon:12, excl:[]}; }
+  shariah:false, divFocus:false, focus:"balanced", preset:null, uni:"KSE100", minVal:5, rf:(pfPolicy()||{}).r??postRate()??11, erp:7, horizon:12, excl:[]}; }
 const PFS=S.pf=S.pf||{set:null, built:null, view:"build"};
 const pfClamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function pfUniverse(set){
@@ -4891,12 +4894,20 @@ function pfScore(r,set){                    // 0..1: how well a share fits the c
     const tr=r.trend==="Uptrend"?1:r.trend==="Downtrend"?0:0.5, mom=pfClamp(((r.ret1m??0)+0.08)/0.22,0,1), rsi=r.rsi!=null?pfClamp(1-Math.abs(r.rsi-58)/30,0,1):0.4;
     const liq=pfClamp(Math.log10((pfLiq(r)||1e6)/1e6)/2.5,0,1);
     return 0.33*tr+0.25*mom+0.17*rsi+0.15*liq+0.10*q; }
-  return set.divFocus? 0.30*q+0.20*val+0.40*yl+0.10*g : 0.42*q+0.25*val+0.18*yl+0.15*g;
+  const f=set.focus||(set.divFocus?"dividend":"balanced"), m1=pfClamp(((r.ret1y??0)+0.1)/0.8,0,1), lowB=pfClamp(1.3-pfBeta(r),0,1);
+  if(f==="dividend") return 0.45*yl+0.25*q+0.15*val+0.15*g;
+  if(f==="growth") return 0.40*g+0.25*m1+0.25*q+0.10*val;
+  if(f==="value") return 0.45*val+0.25*q+0.15*yl+0.15*g;
+  if(f==="defensive") return 0.35*q+0.35*lowB+0.30*yl;
+  return 0.42*q+0.25*val+0.18*yl+0.15*g;
 }
 const pfVol=r=>{ const st=r&&r.st; if(st&&st.n>=60&&st.vS>0) return pfClamp(Math.sqrt(st.vS*250),0.08,1.2); return r.vol30>0?pfClamp(r.vol30,0.08,1.2):0.35; },   // a year of daily moves when we have it
   pfBeta=r=>{ const st=r&&r.st; if(st&&st.n>=60&&st.vM>0) return pfClamp(st.cv/st.vM,-0.5,2.5); return r.beta!=null&&isFinite(r.beta)?pfClamp(r.beta,-0.5,2.5):1; };
 function pfBuild(set){
-  const R=PF_RISK[set.risk], U=pfUniverse(set).filter(r=>pfBeta(r)<=R.maxBeta&&pfVol(r)<=R.maxVol);
+  const R=PF_RISK[set.risk], f=set.focus||"balanced", gr=r=>(r.psx&&r.psx.patYoY)??(r.unc&&r.unc.patYoY);
+  const base=pfUniverse(set).filter(r=>pfBeta(r)<=R.maxBeta&&pfVol(r)<=R.maxVol);
+  let U=base.filter(r=>(f!=="dividend"||((r.div||{}).yield||0)>=0.03)&&(f!=="growth"||(gr(r)??0)>0)&&(f!=="defensive"||pfBeta(r)<=0.9));
+  if(U.length<set.n) U=base;                 // too few pass the focus rule: keep the focus in the scoring only
   const ranked=U.map(r=>({r,s:pfScore(r,set)})).sort((a,b)=>b.s-a.s);
   const pick=[], secN={}, maxPerSec=Math.max(1,Math.floor(set.n*set.maxSec/100));
   for(const x of ranked){ if(pick.length>=set.n) break; const sc=x.r.sector||"Other"; if((secN[sc]||0)>=maxPerSec) continue; secN[sc]=(secN[sc]||0)+1; pick.push(x); }
@@ -4994,7 +5005,7 @@ function pfFormHTML(set){
     ${f("pfRf","Safe rate (% a year)",num("pfRf",set.rf,0,40,0.25),PFS.rfUser?`your own rate · <a href="#" id="pfRfReset">use the ${pfRateTxt()}</a>`:pfRateTxt())}
     ${f("pfErp","Extra return for share risk (%)",num("pfErp",set.erp,0,20,0.5),"equity risk premium")}
     <label class="pf-f pf-chk"><input type="checkbox" id="pfSh" ${set.shariah?"checked":""}> Shariah-compliant only (KMI)</label>
-    <label class="pf-f pf-chk"><input type="checkbox" id="pfDiv" ${set.divFocus?"checked":""}> Focus on dividends</label>
+    ${f("pfFocus","Picks favour",`<select id="pfFocus">${[["balanced","Balanced: quality and value"],["dividend","Dividends"],["growth","Profit growth"],["value","Cheap valuation"],["defensive","Calm, low-beta shares"]].map(([k,l])=>`<option value="${k}" ${(set.focus||"balanced")===k?"selected":""}>${l}</option>`).join("")}</select>`,"for investor style")}
     ${f("pfEx","Leave out sectors",`<select id="pfEx" multiple size="4">${secs.map(s=>`<option ${set.excl.includes(s)?"selected":""}>${esc(s)}</option>`).join("")}</select>`,"Ctrl-click to pick several")}
   </div><div class="pf-acts"><button class="btn primary" id="pfGo">Build portfolio</button><button type="button" class="btn" id="pfReset">Reset</button></div></div></form>`;
 }
@@ -5003,14 +5014,14 @@ function pfReadForm(){
   document.querySelectorAll("[data-pfseg]").forEach(g=>{ const on=g.querySelector(".on"); if(on) s[g.dataset.pfseg]=on.dataset.v; });
   Object.assign(s,{name:(v("pfName").value||"My portfolio").trim().slice(0,40), amount:pfClamp(n("pfAmt",1e6),10000,1e10), target:pfClamp(n("pfTarget",20),0,100), horizon:pfClamp(n("pfHz",12),1,120),
     n:pfClamp(Math.round(n("pfN",10)),3,30), maxW:pfClamp(n("pfMaxW",15),5,50), maxSec:pfClamp(n("pfMaxS",30),10,100), minVal:pfClamp(n("pfMinV",5),0,500), rf:(()=>{ const x=pfClamp(n("pfRf",11),0,40), P=pfPolicy(); PFS.rfUser=!P||Math.abs(x-P.r)>1e-9; return x; })(), erp:pfClamp(n("pfErp",7),0,20),
-    shariah:v("pfSh").checked, divFocus:v("pfDiv").checked, excl:[...v("pfEx").selectedOptions].map(o=>o.value)});
+    shariah:v("pfSh").checked, divFocus:false, focus:v("pfFocus").value, excl:[...v("pfEx").selectedOptions].map(o=>o.value)});
   return s;
 }
 function pfSavedHTML(){
   const L=pfAll(), by=pfRows(), lv=((S.data.index||{}).live||{}).level;
   if(!L.length) return `<div class="card"><div class="bd muted">No saved portfolios yet. Build one and press <b>Save</b>: it is kept on this device and its value follows live prices.</div></div>`;
   return `<div class="pf-saved">${L.map(p=>{ const val=p.holdings.reduce((a,h)=>a+h.shares*((by[h.sym]||{}).price??h.price),0)+p.cash, cost=p.amount, chg=val/cost-1, ix=p.idx&&lv?lv/p.idx-1:null;
-    return `<div class="card pf-card"><div class="bd"><div class="pf-ch"><b>${esc(p.name)}</b><span class="muted small">${p.picks?"your own picks":`${esc(PF_RISK[p.set.risk].l)} risk · ${p.set.style==="trader"?"trader":"investor"}`} · since ${esc(dateTxt(p.created))}</span></div>
+    return `<div class="card pf-card"><div class="bd"><div class="pf-ch"><b>${esc(p.name)}</b><span class="muted small">${p.picks?"your own picks":`${p.set.preset&&PF_PRESETS[p.set.preset]?esc(PF_PRESETS[p.set.preset].l)+" · ":""}${esc(PF_RISK[p.set.risk].l)} risk · ${p.set.style==="trader"?"trader":"investor"}`} · since ${esc(dateTxt(p.created))}</span></div>
       <div class="pf-cv"><span>Value now</span><b>${pfRs(val)}</b><span class="${chg>=0?"pu":"pd"}">${chg>=0?"+":"−"}${pfRs(Math.abs(val-cost)).replace("Rs ","Rs ")} (${pfPct(chg)})</span>${ix!=null?`<span class="muted small">KSE-100 ${pfPct(ix)} in the same time</span>`:""}</div>
       <div class="small muted">${p.holdings.map(h=>esc(h.sym)).join(" · ")}${p.cash>1?` · cash ${pfRs(p.cash)}`:""}</div>
       <div class="pf-acts"><button class="btn" data-pfopen="${esc(p.id)}">Open</button><button class="linkbtn" data-pfrm="${esc(p.id)}">Delete</button></div></div></div>`; }).join("")}</div>`;
@@ -5131,6 +5142,26 @@ function picksPage(){
       holdings:P.holdings.map(h=>({sym:h.sym,w:h.w,shares:h.shares,price:by[h.sym].price})), cash:P.M.cash, eq:1, picks:true};
     const i=L.findIndex(x=>x.id===id); if(i>=0) L[i]=rec; else L.unshift(rec); if(pfSaveAll(L)){ K.id=id; toast(`Saved “${rec.name}” on this device`); } else toast("Could not save on this device"); };
 }
+const PF_PRESETS={                          // one-click starting points; amount, tenure and safe rate stay as they are
+  dividend:{l:"Dividend income",i:"💰",d:"Regular cash income: profitable shares yielding 3%+ a year, medium risk, spread over 12 names.",s:{style:"investor",focus:"dividend",risk:"medium",n:12,maxW:12,maxSec:30,target:18,minVal:3,uni:"ALLSHR",shariah:false}},
+  growth:{l:"Growth",i:"🚀",d:"Companies growing profits fastest, with price strength. Higher return aim, bigger swings.",s:{style:"investor",focus:"growth",risk:"high",n:10,maxW:15,maxSec:35,target:28,minVal:5,uni:"ALLSHR",shariah:false}},
+  value:{l:"Value",i:"🏷️",d:"Sound companies trading cheap against their sector and their own profits.",s:{style:"investor",focus:"value",risk:"medium",n:12,maxW:12,maxSec:30,target:22,minVal:3,uni:"ALLSHR",shariah:false}},
+  defensive:{l:"Capital protection",i:"🛡️",d:"Low-beta, calm shares with a cash buffer: smaller falls in a bad market.",s:{style:"investor",focus:"defensive",risk:"low",n:12,maxW:12,maxSec:25,target:15,minVal:5,uni:"KSE100",shariah:false}},
+  bluechip:{l:"Blue chip",i:"🏛️",d:"Large, easy-to-trade KSE-30 leaders, balanced quality and value.",s:{style:"investor",focus:"balanced",risk:"medium",n:10,maxW:15,maxSec:30,target:20,minVal:20,uni:"KSE30",shariah:false}},
+  shariah:{l:"Shariah",i:"☪️",d:"KMI-compliant shares only, balanced quality, value and dividends.",s:{style:"investor",focus:"balanced",risk:"medium",n:12,maxW:12,maxSec:30,target:20,minVal:3,uni:"ALLSHR",shariah:true}},
+  momentum:{l:"Short-term trading",i:"⚡",d:"Trader picks for about 3 months: uptrend, strong last month, heavily traded.",s:{style:"trader",focus:"balanced",risk:"high",n:8,maxW:20,maxSec:40,target:30,minVal:20,horizon:3,uni:"KSE100",shariah:false}}};
+function pfPresetsHTML(){
+  const cur=(PFS.set||{}).preset;
+  return `<div class="pf-pre"><span class="pf-pre-l">Presets</span>${Object.entries(PF_PRESETS).map(([k,p])=>`<button class="pf-pc ${cur===k&&PFS.built?"on":""}" data-pfp="${k}" title="${esc(p.d)}"><span>${p.i}</span><b>${p.l}</b></button>`).join("")}</div>`;
+}
+function pfApplyPreset(k){
+  const p=PF_PRESETS[k], c=PFS.set||pfDefaults(), q=PFS.mode==="quick"&&PFS.quick;
+  PFS.set={...pfDefaults(), amount:q?q.amount:c.amount, horizon:q?q.mo:(c.horizon||12), rf:c.rf, erp:c.erp, ...p.s, excl:[], name:`${p.l} portfolio`, preset:k};
+  const was=c.preset&&PF_PRESETS[c.preset]&&PF_PRESETS[c.preset].s.horizon;
+  if(was&&!q) PFS.set.horizon=12;            // coming back from a short-term preset
+  if(p.s.horizon) PFS.set.horizon=Math.min(q?q.mo:(was?12:(c.horizon||12)), p.s.horizon);
+  PFS.built=pfBuild(PFS.set); PFS.mode="detail"; PFS.view="build"; PFS.fromQuick=false; PFS.edit=false; PFS.openId=null; PFS.autoCash=true;
+}
 function portfolioPage(){
   const app=$("#app"); pfTipWire(); if(!pfPolicy()) pfEnsureRate(()=>{ if((location.hash||"").startsWith("#/portfolio")) (location.hash.startsWith("#/portfolio/picks")?picksPage:portfolioPage)(); });
   if(!PFS.set) PFS.set=pfDefaults();
@@ -5139,7 +5170,9 @@ function portfolioPage(){
   const lead=PFS.view==="saved"?"Your saved portfolios, valued at live prices.":PFS.mode==="quick"?"Enter just the amount and how long you will stay invested: see the most return each risk level can aim for.":"Set your amount, risk, target return and limits; the portal picks the shares, weights them and shows the risk you take.";
   app.innerHTML=`<div class="pagehead"><div><h1>Portfolio builder</h1><p class="lead">${lead}</p></div>
       <div class="phr">${pfModeBar(PFS.view==="saved"?"saved":PFS.mode)}</div></div>
+    ${PFS.view==="saved"?"":pfPresetsHTML()}
     ${PFS.view==="saved"?pfSavedHTML():PFS.mode==="quick"&&!(PFS.built&&PFS.fromQuick)?pfQuickHTML():`${PFS.fromQuick&&PFS.mode==="quick"?`<p><button class="linkbtn" id="pfBackQ">← Back to the three options</button></p>`:pfFormHTML(PFS.set)}
+    ${P&&P.set.preset&&PF_PRESETS[P.set.preset]?`<div class="pf-pred"><b>${PF_PRESETS[P.set.preset].i} ${PF_PRESETS[P.set.preset].l}</b> ${PF_PRESETS[P.set.preset].d} The form above shows the settings it used: change any of them and press Build portfolio.</div>`:""}
     ${P?`<div class="card pf-res"><div class="hd"><span>${esc(P.set.name)} <small>${P.holdings.length} shares · ${pfRs(P.set.amount)} · chosen from ${P.pool} that fit your rules</small></span>
         <span style="margin-left:auto;display:flex;gap:8px"><button class="btn" id="pfEdit">${PFS.edit?"Done editing":"Edit weights"}</button><button class="btn primary" id="pfSave">${PFS.openId?"Save changes":"Save"}</button></span></div>
       <div class="bd">${P.holdings.length?pfMetricsHTML(P)+pfTableHTML(P,PFS.edit):`<div class="pf-note warn">No shares fit all these rules. Loosen them: allow more sectors, lower the daily trading minimum, choose from all shares or pick a higher risk level.</div>`}
@@ -5147,12 +5180,13 @@ function portfolioPage(){
           <label class="pf-chk small"><input type="checkbox" id="pfAutoCash" ${PFS.autoCash!==false?"checked":""}> keep cash to stay within the risk limit</label></div>`:""}
         <p class="note">Estimates, not advice. Safe rate = ${pfRateTxt()}. Expected return = safe rate + beta × extra return for share risk (${fmt(P.set.rf,1)}% + β × ${fmt(P.set.erp,1)}%). Risk uses each share's last year of daily price moves and its beta to the KSE-100. Share counts are rounded down at today's prices; the remainder stays as cash.</p></div></div>`:""}`}`;
   pfModeWire();
+  document.querySelectorAll("[data-pfp]").forEach(b=>b.onclick=()=>{ pfApplyPreset(b.dataset.pfp); portfolioPage(); if(!PFS.built.holdings.length) toast("No shares fit this preset right now"); setTimeout(()=>{ const r=$(".pf-pred")||$(".pf-res"); if(r) r.scrollIntoView({behavior:"smooth",block:"start"}); },60); });
   if($("#pfBackQ")) $("#pfBackQ").onclick=()=>{ PFS.fromQuick=false; PFS.built=null; portfolioPage(); };
   if($("#pfQForm")) $("#pfQForm").onsubmit=e=>{ e.preventDefault(); const amount=pfClamp(parseFloat($("#pfQAmt").value)||1e6,10000,1e10), mo=pfClamp(Math.round(parseFloat($("#pfQMo").value)||12),1,120);
     PFS.quick={amount,mo}; PFS.quickRes=pfQuickBuild(amount,mo); portfolioPage(); };
   document.querySelectorAll("[data-pfq]").forEach(b=>b.onclick=()=>{ const Q=PFS.quickRes[+b.dataset.pfq]; PFS.set={...Q.set}; PFS.built=Q; PFS.fromQuick=true; PFS.edit=false; PFS.openId=null; PFS.autoCash=true; portfolioPage(); window.scrollTo(0,0); });
   document.querySelectorAll("[data-pfseg] button").forEach(b=>b.onclick=()=>{ b.parentNode.querySelectorAll("button").forEach(x=>x.classList.remove("on")); b.classList.add("on"); });
-  const form=$("#pfForm"); if(form) form.onsubmit=e=>{ e.preventDefault(); const set=pfReadForm(); PFS.built=pfBuild(set); PFS.fromQuick=false; PFS.edit=false; PFS.openId=null; PFS.autoCash=true; portfolioPage();
+  const form=$("#pfForm"); if(form) form.onsubmit=e=>{ e.preventDefault(); const before=JSON.stringify({...PFS.set,name:0}); const set=pfReadForm(); if(set.preset&&JSON.stringify({...set,name:0})!==before) set.preset=null; PFS.built=pfBuild(set); PFS.fromQuick=false; PFS.edit=false; PFS.openId=null; PFS.autoCash=true; portfolioPage();
     if(!PFS.built.holdings.length) toast("No shares fit these rules: loosen the limits (more sectors, lower trading minimum or higher risk)."); setTimeout(()=>{ const r=$(".pf-res"); if(r) r.scrollIntoView({behavior:"smooth",block:"start"}); },60); };
   if($("#pfRfReset")) $("#pfRfReset").onclick=e=>{ e.preventDefault(); const P=pfPolicy(); if(P){ PFS.set.rf=P.r; PFS.rfUser=false; } portfolioPage(); };
   if($("#pfReset")) $("#pfReset").onclick=()=>{ PFS.set=pfDefaults(); PFS.rfUser=false; PFS.built=null; portfolioPage(); };
