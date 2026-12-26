@@ -159,9 +159,9 @@ body{margin:0}
 .pf-det{margin-top:12px} .pf-det summary{cursor:pointer;font-weight:600;font-size:13.5px;color:var(--ink-2)} .pf-adv{padding:14px 0 0;margin:0} .pf-adv .pf-g2{margin-top:12px}
 .pf-build{padding-top:16px} .btn.big{padding:11px 22px;font-size:15px}
 .pf-goals{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px;min-width:0}
-.pf-goal{--g1:#862878;--g2:#da2862;position:relative;overflow:hidden;min-width:0;display:flex;flex-direction:column;gap:12px;text-align:left;padding:18px 18px 16px;border-radius:14px;font:inherit;cursor:pointer;color:var(--ink);
+.pf-goal{--g1:#862878;--g2:#da2862;position:relative;overflow:visible;min-width:0;display:flex;flex-direction:column;gap:12px;text-align:left;padding:18px 18px 16px;border-radius:14px;font:inherit;cursor:pointer;color:var(--ink);
   background:radial-gradient(140% 70% at 100% 0%,color-mix(in srgb,var(--g2) 9%,transparent),transparent 60%),var(--surface);border:1px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.04);transition:transform .18s,box-shadow .18s,border-color .18s}
-.pf-goal::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--g1),var(--g2))}
+.pf-goal::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;border-radius:14px 14px 0 0;background:linear-gradient(90deg,var(--g1),var(--g2))}
 .pf-goal:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--g2) 45%,var(--line));box-shadow:0 10px 26px color-mix(in srgb,var(--g2) 16%,transparent)} .pf-goal:focus-visible{outline:2px solid var(--g2);outline-offset:2px}
 .pf-goal.gl-calm{--g1:#1e7bbf;--g2:#1fa58a} .pf-goal.gl-mid{--g1:#862878;--g2:#da2862} .pf-goal.gl-hot{--g1:#d9541e;--g2:#f0a020}
 .gl-top{display:flex;gap:12px;align-items:center} .gl-top>div{flex:1;min-width:0} .gl-top b{display:block;font-size:16px;letter-spacing:-.01em;color:var(--ink)} .gl-top small{display:block;font-size:12px;color:var(--ink-2);margin-top:1px;line-height:1.35}
@@ -175,13 +175,17 @@ body{margin:0}
 .gl-m div{display:flex;flex-direction:column;gap:1px;min-width:0} .gl-m span{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2);white-space:nowrap} .gl-m b{font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums} .gl-m i{font-style:normal;font-size:10.5px;color:var(--ink-2);white-space:nowrap}
 .gl-m b.pu{color:var(--up)} .gl-m b.pd{color:var(--down)}
 .gl-x{margin:0;font-size:12.5px;line-height:1.5;color:var(--ink-2)} .gl-x b{color:var(--ink)}
-.gl-ft{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;font-size:11.5px;color:var(--ink-2);letter-spacing:.02em;min-width:0} .gl-ft>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gl-ft{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;font-size:11.5px;color:var(--ink-2);letter-spacing:.02em;min-width:0} .gl-picks{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gl-go{flex:none;font-weight:700;font-size:12.5px;color:#fff;padding:6px 12px;border-radius:999px;background:linear-gradient(90deg,var(--g1),var(--g2));white-space:nowrap;transition:transform .18s} .pf-goal:hover .gl-go{transform:translateX(3px)}
 .gl-main{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr) minmax(0,1.3fr) auto;align-items:center;gap:22px;--g1:#1a5fc0;--g2:#862878}
 .gl-main .gl-x{font-size:13px} .pf-goal.on{border-color:var(--g2);box-shadow:0 0 0 1px var(--g2),0 10px 26px color-mix(in srgb,var(--g2) 16%,transparent)}
 .gl-cmp{display:flex;gap:10px;align-items:flex-end;height:92px;min-width:0} .gl-cmp div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px}
 .gl-cmp i{width:100%;max-width:44px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,#da2862,#862878)} .gl-cmp div:nth-child(1) i{background:linear-gradient(180deg,#1fa58a,#1e7bbf)} .gl-cmp div:nth-child(3) i{background:linear-gradient(180deg,#f0a020,#d9541e)}
 .gl-cmp span{order:-1;font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2)} .gl-cmp b{font-size:14px;color:var(--ink)} .gl-cmp em{font-style:normal;font-size:10.5px;color:var(--ink-2)}
+.pf-goal:hover,.pf-goal:focus-within{z-index:6}
+.gl-tw{display:block;position:relative} .gl-tw:hover>.gl-big b,.gl-tw:hover .gl-rb{filter:brightness(1.08)} .gl-m .gl-tw{text-transform:none;letter-spacing:0;font-size:inherit;color:inherit;white-space:normal;display:flex;flex-direction:column;gap:1px;min-width:0;border-radius:8px;margin:-4px;padding:4px} .gl-m .gl-tw:hover{background:color-mix(in srgb,var(--g2) 7%,transparent)}
+.gl-tw .pf-tip{width:min(320px,80vw);font-size:12.5px;line-height:1.5;color:var(--ink);text-transform:none;letter-spacing:0;white-space:normal;font-weight:400} .gl-tw .pf-tip b{font-weight:700;color:var(--ink)} .gl-m .gl-tw .pf-tip b,.gl-m .gl-tw .pf-tip i{font-size:12.5px;color:var(--ink);font-style:normal}
+.gl-m .gl-tw>span:first-child{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2);white-space:nowrap} .gl-big .pf-i{align-self:flex-start;opacity:.45} .gl-twp{display:block;flex:1;min-width:0} .gl-twr .gl-rl{margin-top:6px} .gl-twp .pf-tip{bottom:calc(100% + 6px);top:auto}
 .gl-note{grid-column:1/-1;margin:2px 0 0;font-size:11.5px;color:var(--ink-2)}
 @media(max-width:1000px){ .gl-main{grid-template-columns:1fr 1fr} } @media(max-width:640px){ .gl-main{grid-template-columns:1fr} }
 .pf-head{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px} .pf-head>div{flex:1 1 300px;display:flex;flex-direction:column;gap:2px;padding:14px 16px;border-radius:12px;background:color-mix(in srgb,#2f9e6b 9%,transparent);font-size:13px;color:var(--ink-2)}
@@ -5232,10 +5236,12 @@ function pfGoalStats(){                      // each card's live numbers: today'
   if(PFS.goalC&&PFS.goalC.stamp===stamp) return PFS.goalC.v;
   const by=pfRows(), any=Object.values(by).map(r=>rkStats(r)).filter(Boolean).reduce((a,x)=>!a||x.st.n>a.st.n||(x.st.n===a.st.n&&x.st.to>a.st.to)?x:a,null), rf=((pfPolicy()||{}).r??12)/100;
   const one=set=>{ const P=pfBuild({...pfDefaults(), amount:1e6, horizon:12, ...set}); if(!P.holdings.length) return null; const M=P.M;
-    let hw=0, hr=0, dd=0; P.holdings.forEach(h=>{ const r=by[h.sym], x=rkStats(r), ret=x?x.ret:r.ret1y; if(ret!=null&&isFinite(ret)){ hr+=h.w*ret; hw+=h.w; } if(r.maxDD!=null) dd+=h.w*r.maxDD; });
+    let hw=0, hr=0, dd=0; P.holdings.forEach(h=>{ const r=by[h.sym], ret=r.ret1y!=null&&isFinite(r.ret1y)?r.ret1y:(rkStats(r)||{}).ret; if(ret!=null&&isFinite(ret)){ hr+=h.w*ret; hw+=h.w; } if(r.maxDD!=null) dd+=h.w*r.maxDD; });
     const hist=hw>0.5?(hr/hw+M.yield/Math.max(M.eq,0.01))*M.eq+(1-M.eq)*rf:null;
-    return {P, ret:M.ret, vol:M.vol, lo:M.ret-M.vol, hi:M.ret+M.vol, bad:M.bad, yl:M.yield, beta:M.beta, cash:1-M.eq, hist, dd:dd*M.eq, top:[...P.holdings].sort((a,b)=>b.w-a.w).slice(0,3).map(h=>h.sym)}; };
-  const v={mkt:any?any.retM:null, mktSd:any?any.sdM:null};
+    const avgSd=P.holdings.reduce((a,h)=>a+h.w*pfVol(by[h.sym]),0);
+    return {P, avgSd, ret:M.ret, vol:M.vol, lo:M.ret-M.vol, hi:M.ret+M.vol, bad:M.bad, yl:M.yield, beta:M.beta, cash:1-M.eq, hist, dd:dd*M.eq, top:[...P.holdings].sort((a,b)=>b.w-a.w).slice(0,3).map(h=>h.sym)}; };
+  const ix1=((((S.data.index||{}).tech||{}).returns||{})["1Y"]||{}).value;
+  const v={mkt:ix1!=null&&isFinite(ix1)?ix1:(any?any.retM:null), mktSd:any?any.sdM:null, rf};
   Object.entries(PF_PRESETS).forEach(([k,p])=>{ v[k]=one(p.s); });
   v.risk=["low","medium","high"].map(k=>one({risk:k, style:"investor"}));
   PFS.goalC={stamp,v}; return v;
@@ -5257,14 +5263,24 @@ function pfGoalCards(on){
   return cmp+Object.entries(PF_PRESETS).map(([k,p])=>{ const o=G[k];
     return `<button type="button" class="pf-goal gl-${rl[p.s.risk]}" data-pfp="${k}">
       <div class="gl-top"><span class="gl-ic">${p.i}</span><div><b>${p.l}</b><small>${esc(p.tag||"")}</small></div><em class="gl-risk" title="${PF_RISK[p.s.risk].l} risk">${PF_RISK[p.s.risk].l} risk</em></div>
-      ${o?`<div class="gl-big"><b>${o.ret>=0?"+":"−"}${fmt(Math.abs(o.ret)*100,1)}%</b><span>expected<br>a year</span></div>
-      ${pfRangeBar(o)}
-      <div class="gl-m"><div><span>Last 12 months</span><b class="${o.hist!=null?(o.hist>=0?"pu":"pd"):""}">${o.hist!=null?pfPct(o.hist,0):"–"}</b>${mk!=null?`<i>KSE-100 ${pfPct(mk,0)}</i>`:""}</div>
-        <div><span>Risk a year</span><b>±${pfPct(o.vol,0)}</b><i>beta ${fmt(o.beta,2)}</i></div>
-        <div><span>Bad year</span><b class="pd">${pfPct(o.bad,0)}</b><i>1 in 20</i></div>
-        <div><span>Dividends</span><b>${pfPct(o.yl,1)}</b><i>a year</i></div></div>
+      ${o?(()=>{ const A=(PFS.quick&&PFS.quick.amount)||1e6, rfp=fmt(G.rf*100,1), n=o.P.holdings.length, by=pfRows();
+        const t=(inner,tip,cls="")=>`<span class="pf-tw gl-tw ${cls}" tabindex="0">${inner}<span class="pf-tip" role="tooltip">${tip}</span></span>`;
+        const allP=[...o.P.holdings].sort((a,b)=>b.w-a.w).map(h=>`${esc(h.sym)} ${pfPct(h.w*o.P.eq,0)}`).join(" · ");
+        return `${t(`<div class="gl-big"><b>${o.ret>=0?"+":"−"}${fmt(Math.abs(o.ret)*100,1)}%</b><span>expected<br>a year</span><em class="pf-i">i</em></div>`,
+          `<b>Expected return a year: ${pfPct(o.ret)}</b><br>What this mix should earn in an average year for the market risk it takes, before costs and tax. Worked out as the SBP policy rate ${rfp}% + beta ${fmt(o.beta/Math.max(1-o.cash,0.01),2)} × 7% extra return for share risk${o.cash>0.005?`, with ${pfPct(o.cash,0)} kept in cash at ${rfp}%`:""}. On Rs ${pfWords(A)} that is about ${pfRs(o.ret*A)} a year. Real years land above or below this.`,"gl-twb")}
+      ${t(`${pfRangeBar(o)}`,`<b>What a year could look like</b><br><b>Solid bar</b>: the likely range, ${pfPct(o.lo,0)} to ${pfPct(o.hi,0)}, where about 2 years in 3 should land (expected ± one year's risk).<br><b>Red stripes</b>: down to ${pfPct(o.bad,0)}, a bad year that comes about once in 20.<br><b>Dark mark</b>: the expected ${pfPct(o.ret,1)}. <b>Thin line</b>: zero. Every card uses the same scale, so you can compare them.`,"gl-twr")}
+      <div class="gl-m">
+        ${t(`<span>Last 12 months <em class="pf-i">i</em></span><b class="${o.hist!=null?(o.hist>=0?"pu":"pd"):""}">${o.hist!=null?pfPct(o.hist,0):"–"}</b>${mk!=null?`<i>KSE-100 ${pfPct(mk,0)}</i>`:""}`,
+          `<b>Last 12 months: ${o.hist!=null?pfPct(o.hist,0):"–"}</b><br>If you had bought today's ${n} picks, in these weights, a year ago, they would have returned about ${o.hist!=null?pfPct(o.hist,0):"–"} including dividends${mk!=null?`, against ${pfPct(mk,0)} for the KSE-100 (price only)`:""}. On Rs ${pfWords(A)}: about ${o.hist!=null?pfRs(o.hist*A):"–"}.<br><b>Read with care:</b> this is hindsight. The picks are chosen today${p.s.focus==="growth"||p.s.style==="trader"?", partly <i>because</i> their prices rose strongly,":""} so a big number here does not mean it will repeat. Use the expected return for planning.`)}
+        ${t(`<span>Risk a year <em class="pf-i">i</em></span><b>±${pfPct(o.vol,0)}</b><i>beta ${fmt(o.beta,2)}</i>`,
+          `<b>Risk: ±${pfPct(o.vol,0)} a year</b><br>The typical yearly swing of the whole portfolio (standard deviation): in a normal year it can end about ${pfPct(o.vol,0)} above or below the expected return. Its shares swing ±${pfPct(o.avgSd,0)} on average on their own; holding ${n} of them in different sectors brings that down.<br><b>Beta ${fmt(o.beta,2)}</b>: when the KSE-100 moves 10%, this tends to move about ${fmt(Math.abs(o.beta)*10,1)}%.`)}
+        ${t(`<span>Bad year <em class="pf-i">i</em></span><b class="pd">${pfPct(o.bad,0)}</b><i>1 in 20</i>`,
+          `<b>Bad year: ${pfPct(o.bad,0)}</b><br>A poor year that should come about once in 20 (expected return − 1.65 × risk). On Rs ${pfWords(A)} the portfolio would be worth about ${pfRs(A*(1+o.bad))}, ${o.bad<0?`${pfRs(-o.bad*A)} less than you put in`:"still above what you put in"}. It is not the worst case: in a crash it can be worse${o.dd<0?`; these shares' biggest falls in the past averaged ${pfPct(o.dd,0)}`:""}.`)}
+        ${t(`<span>Dividends <em class="pf-i">i</em></span><b>${pfPct(o.yl,1)}</b><i>a year</i>`,
+          `<b>Dividend income: ${pfPct(o.yl,1)} a year</b><br>Cash the shares paid out over the last 12 months, weighted by the portfolio: about ${pfRs(o.yl*A)} a year on Rs ${pfWords(A)}, before tax. It is part of the expected return, not extra on top of it.${o.yl<0.02?" This preset cares little about dividends: its return comes mainly from price.":""}`)}
+      </div>
       <p class="gl-x"><b>What to expect:</b> ${p.x}</p>
-      <div class="gl-ft"><span>${o.top.map(esc).join(" · ")}${o.P.holdings.length>3?` +${o.P.holdings.length-3}`:""}</span><span class="gl-go">Build →</span></div>`
+      <div class="gl-ft">${t(`<span class="gl-picks">${o.top.map(esc).join(" · ")}${n>3?` +${n-3}`:""}</span>`,`<b>${n} shares picked today</b><br>${allP}${o.cash>0.005?` · cash ${pfPct(o.cash,0)}`:""}<br>Press Build to see why each is in, how much to buy, and to change them.`,"gl-twp")}<span class="gl-go">Build →</span></div>`; })()
       :`<p class="gl-x">${p.d}</p><p class="gl-x"><b>What to expect:</b> ${p.x}</p><div class="gl-ft"><span>No shares fit right now</span><span class="gl-go">Open →</span></div>`}
     </button>`; }).join("")+`<p class="gl-note">Expected figures are estimates from each portfolio's beta and the SBP policy rate. "Last 12 months" is how today's picks did over the past year, with dividends: hindsight, not a forecast. Likely range covers about two years in three.</p>`;
 }
@@ -5300,7 +5316,7 @@ function portfolioPage(){
           <label class="pf-chk small"><input type="checkbox" id="pfAutoCash" ${PFS.autoCash!==false?"checked":""}> keep cash to stay within the risk limit</label></div>`:""}
         <p class="note">Estimates, not advice. Safe rate = ${pfRateTxt()}. Expected return = safe rate + beta × extra return for share risk (${fmt(P.set.rf,1)}% + β × ${fmt(P.set.erp,1)}%). Risk uses each share's last year of daily price moves and its beta to the KSE-100. Share counts are rounded down at today's prices; the remainder stays as cash.</p></div></div>`:""}`}`;
   pfModeWire(); pfWidgetsWire();
-  document.querySelectorAll("[data-pfp]").forEach(b=>b.onclick=()=>{ pfApplyPreset(b.dataset.pfp); portfolioPage(); if(!PFS.built.holdings.length) toast("No shares fit this preset right now"); setTimeout(()=>{ const r=$(".pf-pred")||$(".pf-res"); if(r) r.scrollIntoView({behavior:"smooth",block:"start"}); },60); });
+  document.querySelectorAll("[data-pfp]").forEach(b=>b.onclick=e=>{ if(e&&e.target.closest&&e.target.closest(".pf-tip")) return; if(e&&e.target.closest&&e.target.closest(".gl-tw")&&matchMedia("(hover: none)").matches) return; pfApplyPreset(b.dataset.pfp); portfolioPage(); if(!PFS.built.holdings.length) toast("No shares fit this preset right now"); setTimeout(()=>{ const r=$(".pf-pred")||$(".pf-res"); if(r) r.scrollIntoView({behavior:"smooth",block:"start"}); },60); });
   if($("#pfBackQ")) $("#pfBackQ").onclick=()=>{ PFS.fromQuick=false; PFS.built=null; portfolioPage(); };
   if($("#pfQForm")) $("#pfQForm").onsubmit=e=>{ e.preventDefault(); const amount=pfClamp(pfAmtVal("pfQAmt"),10000,1e10), mo=pfClamp(Math.round(parseFloat($("#pfQMo").value)||12),1,120);
     PFS.quick={amount,mo}; PFS.quickRes=pfQuickBuild(amount,mo); portfolioPage(); };
