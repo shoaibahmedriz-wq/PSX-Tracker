@@ -158,10 +158,32 @@ body{margin:0}
 .pf-sw span::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.2)} .pf-sw input:checked+span{background:var(--accent,#1a5fc0)} .pf-sw input:checked+span::after{left:19px} .pf-sw input:focus-visible+span{outline:2px solid var(--accent,#1a5fc0);outline-offset:2px}
 .pf-det{margin-top:12px} .pf-det summary{cursor:pointer;font-weight:600;font-size:13.5px;color:var(--ink-2)} .pf-adv{padding:14px 0 0;margin:0} .pf-adv .pf-g2{margin-top:12px}
 .pf-build{padding-top:16px} .btn.big{padding:11px 22px;font-size:15px}
-.pf-goals{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
-.pf-goal{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font:inherit;cursor:pointer;color:var(--ink);transition:border-color .15s,box-shadow .15s}
-.pf-goal:hover{border-color:var(--accent,#1a5fc0);box-shadow:0 4px 14px rgba(0,0,0,.07)} .pf-goal b{font-size:14.5px} .pf-goal small{font-size:12.5px;color:var(--ink-2);line-height:1.45} .pf-goal em{font-style:normal;margin-top:4px} .pf-gi{font-size:22px}
-.pf-goal.main{background:color-mix(in srgb,var(--accent,#1a5fc0) 7%,var(--surface));border-color:color-mix(in srgb,var(--accent,#1a5fc0) 40%,var(--line))} .pf-goal.on{outline:2px solid var(--accent,#1a5fc0)}
+.pf-goals{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.pf-goal{--g1:#862878;--g2:#da2862;--glow:rgba(218,40,98,.35);position:relative;overflow:hidden;display:flex;flex-direction:column;gap:12px;text-align:left;padding:18px;border-radius:18px;font:inherit;cursor:pointer;color:#f2ecf4;
+  background:radial-gradient(120% 80% at 100% 0%,var(--glow),transparent 55%),linear-gradient(165deg,#1d1526 0%,#120d18 70%);border:1px solid rgba(255,255,255,.07);box-shadow:0 10px 30px rgba(20,8,24,.22);transition:transform .18s,box-shadow .18s,border-color .18s}
+.pf-goal::before{content:"";position:absolute;inset:0;border-radius:18px;padding:1px;background:linear-gradient(135deg,var(--g1),var(--g2) 50%,transparent 80%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.35;transition:opacity .18s;pointer-events:none}
+.pf-goal:hover{transform:translateY(-3px);box-shadow:0 18px 40px rgba(20,8,24,.35)} .pf-goal:hover::before{opacity:1} .pf-goal:focus-visible{outline:2px solid var(--g2);outline-offset:3px}
+.pf-goal.gl-calm{--g1:#1e7bbf;--g2:#38c6a8;--glow:rgba(56,198,168,.28)} .pf-goal.gl-mid{--g1:#7a3fd1;--g2:#da2862;--glow:rgba(150,60,210,.3)} .pf-goal.gl-hot{--g1:#e0612a;--g2:#ffb020;--glow:rgba(255,140,32,.3)}
+.gl-top{display:flex;gap:12px;align-items:center} .gl-top>div{flex:1;min-width:0} .gl-top b{display:block;font-size:16px;letter-spacing:-.01em;color:#fff} .gl-top small{display:block;font-size:12px;color:rgba(242,236,244,.6);margin-top:1px;line-height:1.35}
+.gl-ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:linear-gradient(135deg,var(--g1),var(--g2));box-shadow:0 6px 16px var(--glow)}
+.gl-risk{flex:none;align-self:center;font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:999px;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+.gl-big{display:flex;align-items:center;gap:10px} .gl-big .gl-risk{margin-left:auto;align-self:center} .gl-big b{font-size:38px;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;background:linear-gradient(90deg,#fff,var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent} .gl-big span{font-size:11.5px;line-height:1.25;color:rgba(242,236,244,.6)}
+.gl-rb{position:relative;height:8px;border-radius:4px;background:rgba(255,255,255,.07)} .gl-rb i{position:absolute;top:0;bottom:0;border-radius:4px} .gl-rb .z{width:1px;background:rgba(255,255,255,.45);top:-3px;bottom:-3px}
+.gl-rb .bad{background:repeating-linear-gradient(135deg,rgba(255,90,90,.55) 0 3px,transparent 3px 6px)} .gl-rb .lk{background:linear-gradient(90deg,var(--g1),var(--g2));opacity:.9} .gl-rb .ex{width:4px;margin-left:-2px;top:-4px;bottom:-4px;background:#fff;border-radius:2px;box-shadow:0 0 8px #fff}
+.gl-rl{display:flex;justify-content:space-between;font-size:11px;color:rgba(242,236,244,.55);margin-top:-6px;font-variant-numeric:tabular-nums}
+.gl-m{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;padding:10px 0;border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08)}
+.gl-m div{display:flex;flex-direction:column;gap:1px;min-width:0} .gl-m span{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:rgba(242,236,244,.5);white-space:nowrap} .gl-m b{font-size:15px;color:#fff;font-variant-numeric:tabular-nums} .gl-m i{font-style:normal;font-size:10.5px;color:rgba(242,236,244,.5);white-space:nowrap}
+.pf-goal .pu{color:#4ade80!important} .pf-goal .pd{color:#ff7a7a!important}
+.gl-x{margin:0;font-size:12.5px;line-height:1.5;color:rgba(242,236,244,.75)} .gl-x b{color:#fff}
+.gl-ft{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;font-size:11.5px;color:rgba(242,236,244,.5);letter-spacing:.02em}
+.gl-go{font-weight:700;font-size:12.5px;color:#fff;padding:6px 12px;border-radius:999px;background:linear-gradient(90deg,var(--g1),var(--g2));white-space:nowrap;transition:transform .18s} .pf-goal:hover .gl-go{transform:translateX(3px)}
+.gl-main{grid-column:1/-1;display:grid;grid-template-columns:minmax(240px,1fr) minmax(220px,300px) minmax(220px,1.2fr) auto;align-items:center;gap:22px}
+.gl-main .gl-x{font-size:13.5px} .pf-goal.on{box-shadow:0 0 0 2px var(--g2),0 18px 40px rgba(20,8,24,.35)}
+.gl-cmp{display:flex;gap:12px;align-items:flex-end;height:96px} .gl-cmp div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px}
+.gl-cmp i{width:100%;max-width:46px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,var(--g2),var(--g1))} .gl-cmp div:nth-child(1) i{background:linear-gradient(180deg,#38c6a8,#1e7bbf)} .gl-cmp div:nth-child(3) i{background:linear-gradient(180deg,#ffb020,#e0612a)}
+.gl-cmp span{order:-1;font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:rgba(242,236,244,.55)} .gl-cmp b{font-size:14px;color:#fff} .gl-cmp em{font-style:normal;font-size:10.5px;color:rgba(242,236,244,.5)}
+.gl-note{grid-column:1/-1;margin:2px 0 0;font-size:11.5px;color:var(--ink-2)}
+@media(max-width:900px){ .gl-main{grid-template-columns:1fr} }
 .pf-head{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px} .pf-head>div{flex:1 1 300px;display:flex;flex-direction:column;gap:2px;padding:14px 16px;border-radius:12px;background:color-mix(in srgb,#2f9e6b 9%,transparent);font-size:13px;color:var(--ink-2)}
 .pf-head b{font-size:28px;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.2} .pf-head .pf-head-bad{flex:0 1 280px;background:color-mix(in srgb,#c0392b 7%,transparent)} .pf-head-bad b{font-size:22px}
 @media(max-width:640px){ .pf-sb{padding-left:0} .pf-g2{grid-template-columns:1fr} .pf-modes{flex-wrap:wrap} }
@@ -5135,8 +5157,7 @@ function pfQuickHTML(){
         <div class="pf-sb pf-g2"><div class="pf-f"><span>Amount to invest</span>${pfAmtHTML("pfQAmt",q.amount)}</div><div class="pf-f"><span>How long will you stay invested?</span>${pfMoHTML("pfQMo",q.mo)}</div></div></section>
       <section class="pf-sect"><div class="pf-sh"><span class="pf-no">2</span><div><b>What do you want from it?</b><small>Pick one: the portal chooses the shares and weights for you</small></div></div>
         <div class="pf-sb pf-goals">
-          <button type="submit" class="pf-goal main ${L?"on":""}" id="pfQGo"><span class="pf-gi">⚖️</span><b>Compare low, medium and high risk</b><small>See the most return each risk level can aim for, side by side</small></button>
-          ${Object.entries(PF_PRESETS).map(([k,p])=>`<button type="button" class="pf-goal" data-pfp="${k}"><span class="pf-gi">${p.i}</span><b>${p.l}</b><small>${p.d}</small><em class="rk-tag ${p.s.risk==="low"?"calm":p.s.risk==="high"?"hot":""}">${PF_RISK[p.s.risk].l} risk</em></button>`).join("")}
+          ${pfGoalCards(!!L)}
         </div></section></div></form>`;
   if(L){ const best=L.reduce((a,P,i)=>P.holdings.length&&P.M.ret>(L[a].M?L[a].M.ret:-1)?i:a,0);
     html+=`<div class="pf-q">${L.map((P,i)=>{ if(!P.holdings.length) return `<div class="card pf-qc"><div class="bd muted">No shares fit ${PF_RISK[P.set.risk].l.toLowerCase()} risk right now.</div></div>`;
@@ -5198,13 +5219,55 @@ function picksPage(){
     const i=L.findIndex(x=>x.id===id); if(i>=0) L[i]=rec; else L.unshift(rec); if(pfSaveAll(L)){ K.id=id; toast(`Saved “${rec.name}” on this device`); } else toast("Could not save on this device"); };
 }
 const PF_PRESETS={                          // one-click starting points; amount, tenure and safe rate stay as they are
-  dividend:{l:"Dividend income",i:"💰",d:"Regular cash income: profitable shares yielding 3%+ a year, medium risk, spread over 12 names.",s:{style:"investor",focus:"dividend",risk:"medium",n:12,maxW:12,maxSec:30,target:18,minVal:3,uni:"ALLSHR",shariah:false}},
-  growth:{l:"Growth",i:"🚀",d:"Companies growing profits fastest, with price strength. Higher return aim, bigger swings.",s:{style:"investor",focus:"growth",risk:"high",n:10,maxW:15,maxSec:35,target:28,minVal:5,uni:"ALLSHR",shariah:false}},
-  value:{l:"Value",i:"🏷️",d:"Sound companies trading cheap against their sector and their own profits.",s:{style:"investor",focus:"value",risk:"medium",n:12,maxW:12,maxSec:30,target:22,minVal:3,uni:"ALLSHR",shariah:false}},
-  defensive:{l:"Capital protection",i:"🛡️",d:"Low-beta, calm shares with a cash buffer: smaller falls in a bad market.",s:{style:"investor",focus:"defensive",risk:"low",n:12,maxW:12,maxSec:25,target:15,minVal:5,uni:"KSE100",shariah:false}},
-  bluechip:{l:"Blue chip",i:"🏛️",d:"Large, easy-to-trade KSE-30 leaders, balanced quality and value.",s:{style:"investor",focus:"balanced",risk:"medium",n:10,maxW:15,maxSec:30,target:20,minVal:20,uni:"KSE30",shariah:false}},
-  shariah:{l:"Shariah",i:"☪️",d:"KMI-compliant shares only, balanced quality, value and dividends.",s:{style:"investor",focus:"balanced",risk:"medium",n:12,maxW:12,maxSec:30,target:20,minVal:3,uni:"ALLSHR",shariah:true}},
-  momentum:{l:"Short-term trading",i:"⚡",d:"Trader picks for about 3 months: uptrend, strong last month, heavily traded.",s:{style:"trader",focus:"balanced",risk:"high",n:8,maxW:20,maxSec:40,target:30,minVal:20,horizon:3,uni:"KSE100",shariah:false}}};
+  dividend:{tag:"Steady cash income",x:"A smoother ride: a good part of the return arrives as cash dividends. Usually lags in sharp rallies.",l:"Dividend income",i:"💰",d:"Regular cash income: profitable shares yielding 3%+ a year, medium risk, spread over 12 names.",s:{style:"investor",focus:"dividend",risk:"medium",n:12,maxW:12,maxSec:30,target:18,minVal:3,uni:"ALLSHR",shariah:false}},
+  growth:{tag:"Fast-growing profits",x:"The biggest upside when the market rallies and the deepest falls when it turns. Give it 2 years or more.",l:"Growth",i:"🚀",d:"Companies growing profits fastest, with price strength. Higher return aim, bigger swings.",s:{style:"investor",focus:"growth",risk:"high",n:10,maxW:15,maxSec:35,target:28,minVal:5,uni:"ALLSHR",shariah:false}},
+  value:{tag:"Cheap, sound companies",x:"Can sit still for months, then re-rate fast when results surprise. Patience is the edge here.",l:"Value",i:"🏷️",d:"Sound companies trading cheap against their sector and their own profits.",s:{style:"investor",focus:"value",risk:"medium",n:12,maxW:12,maxSec:30,target:22,minVal:3,uni:"ALLSHR",shariah:false}},
+  defensive:{tag:"Smaller falls, calmer ride",x:"Falls less in sell-offs and gives up some upside in rallies. The cash part earns the policy rate.",l:"Capital protection",i:"🛡️",d:"Low-beta, calm shares with a cash buffer: smaller falls in a bad market.",s:{style:"investor",focus:"defensive",risk:"low",n:12,maxW:12,maxSec:25,target:15,minVal:5,uni:"KSE100",shariah:false}},
+  bluechip:{tag:"Large KSE-30 leaders",x:"Moves close to the KSE-100. Easy to buy and sell, even in large amounts.",l:"Blue chip",i:"🏛️",d:"Large, easy-to-trade KSE-30 leaders, balanced quality and value.",s:{style:"investor",focus:"balanced",risk:"medium",n:10,maxW:15,maxSec:30,target:20,minVal:20,uni:"KSE30",shariah:false}},
+  shariah:{tag:"KMI-compliant only",x:"Behaves much like the market, without conventional banks and insurers.",l:"Shariah",i:"☪️",d:"KMI-compliant shares only, balanced quality, value and dividends.",s:{style:"investor",focus:"balanced",risk:"medium",n:12,maxW:12,maxSec:30,target:20,minVal:3,uni:"ALLSHR",shariah:true}},
+  momentum:{tag:"3-month trader picks",x:"Fast and jumpy: picks change within weeks. Needs watching and a stop-loss on each position.",l:"Short-term trading",i:"⚡",d:"Trader picks for about 3 months: uptrend, strong last month, heavily traded.",s:{style:"trader",focus:"balanced",risk:"high",n:8,maxW:20,maxSec:40,target:30,minVal:20,horizon:3,uni:"KSE100",shariah:false}}};
+
+function pfGoalStats(){                      // each card's live numbers: today's picks, their expected and past return
+  const stamp=(S.data&&S.data.generated||"")+"|"+((pfPolicy()||{}).r||"");
+  if(PFS.goalC&&PFS.goalC.stamp===stamp) return PFS.goalC.v;
+  const by=pfRows(), any=Object.values(by).map(r=>rkStats(r)).find(Boolean), rf=((pfPolicy()||{}).r??12)/100;
+  const one=set=>{ const P=pfBuild({...pfDefaults(), amount:1e6, horizon:12, ...set}); if(!P.holdings.length) return null; const M=P.M;
+    let hw=0, hr=0, dd=0; P.holdings.forEach(h=>{ const r=by[h.sym], x=rkStats(r), ret=x?x.ret:r.ret1y; if(ret!=null&&isFinite(ret)){ hr+=h.w*ret; hw+=h.w; } if(r.maxDD!=null) dd+=h.w*r.maxDD; });
+    const hist=hw>0.5?(hr/hw+M.yield/Math.max(M.eq,0.01))*M.eq+(1-M.eq)*rf:null;
+    return {P, ret:M.ret, vol:M.vol, lo:M.ret-M.vol, hi:M.ret+M.vol, bad:M.bad, yl:M.yield, beta:M.beta, cash:1-M.eq, hist, dd:dd*M.eq, top:[...P.holdings].sort((a,b)=>b.w-a.w).slice(0,3).map(h=>h.sym)}; };
+  const v={mkt:any?any.retM:null, mktSd:any?any.sdM:null};
+  Object.entries(PF_PRESETS).forEach(([k,p])=>{ v[k]=one(p.s); });
+  v.risk=["low","medium","high"].map(k=>one({risk:k, style:"investor"}));
+  PFS.goalC={stamp,v}; return v;
+}
+function pfRangeBar(o){                      // likely range (2 in 3), bad case and the expected mark on one shared scale
+  const lo=-0.45, hi=0.8, X=v=>((pfClamp(v,lo,hi)-lo)/(hi-lo)*100).toFixed(1);
+  return `<div class="gl-rb" title="Bad case ${pfPct(o.bad,0)} · likely ${pfPct(o.lo,0)} to ${pfPct(o.hi,0)} · expected ${pfPct(o.ret,1)}">
+    <i class="z" style="left:${X(0)}%"></i><i class="bad" style="left:${X(o.bad)}%;width:${X(o.lo)-X(o.bad)}%"></i><i class="lk" style="left:${X(o.lo)}%;width:${X(o.hi)-X(o.lo)}%"></i><i class="ex" style="left:${X(o.ret)}%"></i></div>
+    <div class="gl-rl"><span>${pfPct(o.bad,0)}</span><span>likely ${pfPct(o.lo,0)} to ${pfPct(o.hi,0)}</span></div>`;
+}
+function pfGoalCards(on){
+  const G=pfGoalStats(), mk=G.mkt, rl={low:"calm",medium:"mid",high:"hot"};
+  const rk=G.risk.filter(Boolean);
+  const cmp=`<button type="submit" class="pf-goal gl-main ${on?"on":""}" id="pfQGo">
+      <div class="gl-top"><span class="gl-ic">⚖️</span><div><b>Compare low, medium &amp; high risk</b><small>Three ready portfolios, side by side</small></div></div>
+      ${rk.length?`<div class="gl-cmp">${G.risk.map((o,i)=>o?`<div><span>${["Low","Medium","High"][i]}</span><i style="height:${Math.max(10,Math.min(100,o.ret/Math.max(...rk.map(x=>x.ret),0.01)*100))*0.62}%"></i><b>${pfPct(o.ret,0)}</b><em>±${pfPct(o.vol,0)}</em></div>`:"").join("")}</div>
+      <p class="gl-x">Expected return a year rises with risk: about <b>${pfPct(rk[0].ret,0)}</b> at low risk to <b>${pfPct(rk[rk.length-1].ret,0)}</b> at high, with yearly swings of ±${pfPct(rk[0].vol,0)} to ±${pfPct(rk[rk.length-1].vol,0)}.</p>`:`<p class="gl-x">See the most return each risk level can aim for.</p>`}
+      <span class="gl-go">Compare →</span></button>`;
+  return cmp+Object.entries(PF_PRESETS).map(([k,p])=>{ const o=G[k];
+    return `<button type="button" class="pf-goal gl-${rl[p.s.risk]}" data-pfp="${k}">
+      <div class="gl-top"><span class="gl-ic">${p.i}</span><div><b>${p.l}</b><small>${esc(p.tag||"")}</small></div><em class="gl-risk" title="${PF_RISK[p.s.risk].l} risk">${PF_RISK[p.s.risk].l} risk</em></div>
+      ${o?`<div class="gl-big"><b>${o.ret>=0?"+":"−"}${fmt(Math.abs(o.ret)*100,1)}%</b><span>expected<br>a year</span></div>
+      ${pfRangeBar(o)}
+      <div class="gl-m"><div><span>Last 12 months</span><b class="${o.hist!=null?(o.hist>=0?"pu":"pd"):""}">${o.hist!=null?pfPct(o.hist,0):"–"}</b>${mk!=null?`<i>KSE-100 ${pfPct(mk,0)}</i>`:""}</div>
+        <div><span>Risk a year</span><b>±${pfPct(o.vol,0)}</b><i>beta ${fmt(o.beta,2)}</i></div>
+        <div><span>Bad year</span><b class="pd">${pfPct(o.bad,0)}</b><i>1 in 20</i></div>
+        <div><span>Dividends</span><b>${pfPct(o.yl,1)}</b><i>a year</i></div></div>
+      <p class="gl-x"><b>What to expect:</b> ${p.x}</p>
+      <div class="gl-ft"><span>${o.top.map(esc).join(" · ")}${o.P.holdings.length>3?` +${o.P.holdings.length-3}`:""}</span><span class="gl-go">Build →</span></div>`
+      :`<p class="gl-x">${p.d}</p><p class="gl-x"><b>What to expect:</b> ${p.x}</p><div class="gl-ft"><span>No shares fit right now</span><span class="gl-go">Open →</span></div>`}
+    </button>`; }).join("")+`<p class="gl-note">Expected figures are estimates from each portfolio's beta and the SBP policy rate. "Last 12 months" is how today's picks did over the past year, with dividends: hindsight, not a forecast. Likely range covers about two years in three.</p>`;
+}
 function pfPresetsHTML(){
   const cur=(PFS.set||{}).preset;
   return `<div class="pf-pre"><span class="pf-pre-l">Presets</span>${Object.entries(PF_PRESETS).map(([k,p])=>`<button class="pf-pc ${cur===k&&PFS.built?"on":""}" data-pfp="${k}" title="${esc(p.d)}"><span>${p.i}</span><b>${p.l}</b></button>`).join("")}</div>`;
