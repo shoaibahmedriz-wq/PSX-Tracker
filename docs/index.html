@@ -101,6 +101,45 @@ body{margin:0}
 .rk-step{display:flex;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:12.5px;white-space:normal}
 .rk-no{flex:none;width:22px;height:22px;border-radius:50%;background:var(--accent,#1a5fc0);color:#fff;display:grid;place-items:center;font-weight:700;font-size:11px}
 .rk-f{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:13.5px;margin:3px 0} .rk-w{font-variant-numeric:tabular-nums;color:var(--ink-2)} .rk-w b{color:var(--ink)} .rk-step p{margin:4px 0 0;color:var(--ink-2)}
+.rk-how .hd{display:flex;align-items:center} .rk-how .hd button{margin-left:auto} .rk-how.shut .hd{border-bottom:0}
+.rk-steps4{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:0;padding:0;list-style:none;counter-reset:s}
+.rk-steps4 li{counter-increment:s;display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--ink-2);padding-left:32px;position:relative} .rk-steps4 li b{color:var(--ink);font-size:14px}
+.rk-steps4 li::before{content:counter(s);position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;background:var(--accent,#1a5fc0);color:#fff;display:grid;place-items:center;font-weight:700;font-size:12px}
+.rk-lens{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 8px} .rk-lens .chip{padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font:inherit;font-size:13px;cursor:pointer;color:var(--ink)} .rk-lens .chip.on{background:var(--accent,#1a5fc0);border-color:var(--accent,#1a5fc0);color:#fff}
+.rk-lensd{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-radius:10px;background:color-mix(in srgb,var(--accent,#1a5fc0) 8%,transparent);font-size:13.5px;margin-bottom:12px} .rk-lensd button{margin-left:auto}
+.rk-chart svg{width:100%;max-width:900px;height:auto;display:block;margin:0 auto} .rk-chart text{font-size:11px;fill:var(--ink-2)} .rk-chart .ax{font-size:11.5px;fill:var(--ink-2);font-weight:600} .rk-chart .g{stroke:var(--line);stroke-width:1}
+.rk-chart .cml{stroke:var(--ink-2);stroke-width:1.5;stroke-dasharray:5 4;opacity:.7} .rk-chart .cmlt{font-size:10.5px;font-style:italic}
+.rk-chart circle.d{fill:#8a93a6;opacity:.75;stroke:var(--surface);stroke-width:1.5;cursor:pointer} .rk-chart circle.d.ab{fill:#2f9e6b} .rk-chart circle.d.on{fill:var(--accent,#1a5fc0);opacity:1} .rk-chart circle.d:hover{opacity:1;r:7}
+.rk-chart .mk{fill:#e0a400;stroke:var(--surface);stroke-width:1.5} .rk-chart .mkt{font-weight:700;fill:var(--ink)}
+.rk-leg{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--ink-2);margin-top:6px} .rk-leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px;background:#8a93a6} .rk-leg i.ab{background:#2f9e6b} .rk-leg i.on{background:var(--accent,#1a5fc0)} .rk-leg i.mk{background:#e0a400;border-radius:1px;transform:rotate(45deg)}
+.rk-sym{display:flex;gap:8px;align-items:center} .rk-ck{display:flex;padding:4px;cursor:pointer} .rk-ck input{width:16px;height:16px;cursor:pointer;accent-color:var(--accent,#1a5fc0)}
+.rk-r.sel td{background:color-mix(in srgb,var(--accent,#1a5fc0) 10%,var(--surface))}
+.rk-tag{display:inline-block;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:600;margin:1px 4px 1px 0;white-space:nowrap;background:var(--surface-2,#eef0f4);color:var(--ink-2)}
+.rk-tag.good{background:color-mix(in srgb,#2f9e6b 16%,transparent);color:#1f7a50} .rk-tag.calm{background:color-mix(in srgb,#2f6fbd 14%,transparent);color:#245c9e} .rk-tag.hot{background:color-mix(in srgb,#e0a400 20%,transparent);color:#8a6200} .rk-tag.bad{background:color-mix(in srgb,#c0392b 14%,transparent);color:#a93226}
+.rk-bar{position:sticky;bottom:10px;z-index:20;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin-top:14px;padding:12px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--accent,#1a5fc0);box-shadow:0 10px 30px rgba(0,0,0,.15)}
+.rk-bi{display:flex;flex-direction:column;font-size:12px;color:var(--ink-2)} .rk-bi b{font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums} .rk-bmsg{flex:1;min-width:200px;font-size:12.5px} .rk-bar .btn.primary{margin-left:4px}
+.lrn{display:grid;grid-template-columns:250px 1fr;gap:18px;align-items:start} .lrn-main{min-width:0}
+.lrn-side{position:sticky;top:76px;display:flex;flex-direction:column;gap:2px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);max-height:calc(100vh - 96px);overflow:auto}
+.lrn-prog{padding:4px 6px 10px;font-size:13px} .lrn-pb{height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden} .lrn-pb i{display:block;height:100%;background:var(--accent,#1a5fc0)}
+.lrn-lv{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2);padding:10px 6px 4px}
+.lrn-li{display:flex;gap:8px;align-items:center;padding:7px 8px;border-radius:8px;font-size:13.5px;color:var(--ink);text-decoration:none} .lrn-li:hover{background:var(--surface-2,#f3f4f7)} .lrn-li.on{background:color-mix(in srgb,var(--accent,#1a5fc0) 12%,transparent);font-weight:600}
+.lrn-ck{flex:none;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:11px;color:#fff} .lrn-li.done .lrn-ck{background:#2f9e6b;border-color:#2f9e6b}
+.lrn-art .bd{padding:24px 28px;max-width:860px} .lrn-art h2{font-size:26px;margin:4px 0 14px} .lrn-meta{font-size:12px;color:var(--ink-2);font-weight:600}
+.lrn-body{font-size:15px;line-height:1.65} .lrn-body p{margin:0 0 12px} .lrn-body ul,.lrn-body ol{margin:0 0 12px;padding-left:22px} .lrn-body li{margin-bottom:6px}
+.lrn-f{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:15.5px;background:var(--surface-2,#f5f6f8);border-left:3px solid var(--accent,#1a5fc0);padding:10px 14px;border-radius:6px;margin:0 0 12px;line-height:1.7} .lrn-f small{font-size:13px;color:var(--ink-2)}
+.lrn-ex{margin:16px 0;padding:12px 16px;border-radius:10px;background:color-mix(in srgb,#2f9e6b 10%,transparent);font-size:14px} .lrn-ex>b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#1f7a50;margin-bottom:4px} .lrn-ex p{margin:0}
+.lrn-tool{margin:16px 0;padding:14px 16px;border:1px solid var(--line);border-radius:12px} .lrn-tool>b,.lrn-go>b,.lrn-quiz>b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2);margin-bottom:8px}
+.lrn-ins{display:flex;flex-wrap:wrap;gap:10px 16px} .lrn-in{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--ink-2);font-weight:600} .lrn-in input[type=number]{width:140px;padding:6px 8px;border:1px solid var(--line);border-radius:7px;font:inherit;font-size:14px;color:var(--ink);background:var(--surface)} .lrn-rg input{width:200px;accent-color:var(--accent,#1a5fc0)}
+.lrn-u{display:flex;align-items:center;gap:4px;color:var(--ink-2)} .lrn-out{margin-top:12px;font-size:14.5px} .lrn-bars{display:grid;gap:5px;margin-top:8px;max-width:420px} .lrn-bars div{display:grid;grid-template-columns:80px 1fr;align-items:center;gap:8px;font-size:12px} .lrn-bars i{display:block;height:10px;border-radius:5px;background:#8a93a6} .lrn-bars i.p{background:var(--accent,#1a5fc0)}
+.lrn-go{margin:16px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center} .lrn-go>b{width:100%}
+.lrn-quiz{margin:18px 0;padding-top:14px;border-top:1px solid var(--line)} .lrn-q{margin-bottom:14px} .lrn-q p{margin:0 0 6px;font-weight:600;font-size:14.5px}
+.lrn-q button{display:block;width:100%;max-width:560px;text-align:left;margin:4px 0;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font:inherit;font-size:14px;cursor:pointer;color:var(--ink)} .lrn-q button:hover{border-color:var(--accent,#1a5fc0)}
+.lrn-q button.ok{background:color-mix(in srgb,#2f9e6b 16%,transparent);border-color:#2f9e6b} .lrn-q button.no{background:color-mix(in srgb,#c0392b 12%,transparent);border-color:#c0392b} .lrn-why{font-size:13.5px;color:var(--ink-2);margin-top:6px;max-width:560px}
+.lrn-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:20px;padding-top:14px;border-top:1px solid var(--line)} .lrn-dn{font-size:13.5px;display:flex;gap:6px;align-items:center}
+.lrn-home h3{margin:6px 0 10px;font-size:15px;color:var(--ink-2);text-transform:uppercase;letter-spacing:.05em} .lrn-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-bottom:18px}
+.lrn-card{text-decoration:none;color:var(--ink);transition:border-color .15s} .lrn-card:hover{border-color:var(--accent,#1a5fc0)} .lrn-card .bd{display:flex;flex-direction:column;gap:6px} .lrn-card b{font-size:16px} .lrn-card.done{opacity:.75}
+.lrn-gl{display:grid;gap:0} .lrn-g{display:grid;grid-template-columns:200px 1fr;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px} .lrn-g span{color:var(--ink-2)} .lrn-gl input,#lrnQ{padding:6px 10px;border:1px solid var(--line);border-radius:8px;font:inherit}
+@media(max-width:900px){ .lrn{grid-template-columns:1fr} .lrn-side{position:static;max-height:none} .lrn-g{grid-template-columns:1fr;gap:2px} .lrn-art .bd{padding:18px} }
 /* portfolio builder */
 .pf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px 16px}
 .pf-f{display:flex;flex-direction:column;gap:4px;font-size:13px} .pf-f>span{font-weight:600;color:var(--ink-2)} .pf-f i{font-style:normal;font-size:11.5px;color:var(--ink-2)}
@@ -1350,7 +1389,7 @@ document.addEventListener("keydown", e=>{
 function tidyPage(){ setTimeout(()=>document.querySelectorAll("#app .kpis .kpi").forEach(k=>{ const b=k.querySelector(":scope>b"), v=k.querySelector(":scope>b+span"); if(b&&v&&/^[–-]?$/.test(v.textContent.trim())) k.remove(); }),0); }
 function navBar(active){
   const items=[["#/market","Home"],["Markets",[["#/indices","Indices","KSE-100, KMI-30 and every PSX index"],["#/sectors","Sectors","How each sector is doing"]]],["Companies",[["#/companies","All companies","Every share, with your list and ideas on top"],["#/results","Results season","Who reported, profit movers, one-offs and dividends"],["#/portfolio","Portfolio builder","Ready portfolios from your amount, tenure and risk"],["#/portfolio/picks","Check your own picks","Choose companies; see their risk and return together"]]],
-    ["Analysis",[["#/compare","Compare charts","Shares, indices, commodities on one chart"],["#/analysis/screener","Screener","Find shares by your own rules"],["#/risk","Risk & return table","Variance, covariance, beta, Sharpe for every share"],["#/analysis/flows","Foreign & local flows","FIPI / LIPI, tracker, traded value"],["#/analysis/rotation","Sector rotation","Which sectors are leading"],["#/analysis/breadth","Market breadth","How many shares are rising"],["#/analysis/economy","Economy","Interest rate, inflation, reserves, rupee"]]],["#/announcements","Announcements"]];
+    ["Analysis",[["#/compare","Compare charts","Shares, indices, commodities on one chart"],["#/analysis/screener","Screener","Find shares by your own rules"],["#/risk","Risk & return table","Variance, covariance, beta, Sharpe for every share"],["#/analysis/flows","Foreign & local flows","FIPI / LIPI, tracker, traded value"],["#/analysis/rotation","Sector rotation","Which sectors are leading"],["#/analysis/breadth","Market breadth","How many shares are rising"],["#/analysis/economy","Economy","Interest rate, inflation, reserves, rupee"]]],["#/announcements","Announcements"],["#/learn","Learn"]];
   const all=(S.data&&S.data.all)||[], cnt=u=>u==="ALLSHR"?all.length:all.filter(r=>(r.idx||[]).includes(u)||(u==="KSE100"&&r.kse)).length;
   const tagged=all.some(r=>r.idx&&r.idx.length);
   setTimeout(annBadge,0);
@@ -1378,6 +1417,7 @@ function route(){
   else if(h.startsWith("#/compare")) { navBar("#/compare"); const q=h.split("?")[1]||""; const add=(q.match(/s=([A-Z0-9,\-]+)/)||[])[1]; if(add){ const st=cmpState(); add.split(",").forEach(x=>{ if(!st.syms.includes(x)&&st.syms.length<CMP_MAX) st.syms.push(x); }); cmpSave(); } comparePage(); }
   else if(h.startsWith("#/results")) { navBar("#/results"); overview(); }
   else if(h.startsWith("#/risk")) { navBar("#/risk"); riskPage(); }
+  else if(h.startsWith("#/learn")) { navBar("#/learn"); learnPage(decodeURIComponent(h.slice(8))||""); }
   else if(h.startsWith("#/portfolio/picks")) { navBar("#/portfolio/picks"); picksPage(); }
   else if(h.startsWith("#/portfolio")) { navBar("#/portfolio"); portfolioPage(); }
   else { if(h!=="#/market"){ history.replaceState(null,"","#/market"); } navBar("#/market"); PRIVATE()?market():marketPublic(); }
@@ -4853,7 +4893,8 @@ function pfScore(r,set){                    // 0..1: how well a share fits the c
     return 0.33*tr+0.25*mom+0.17*rsi+0.15*liq+0.10*q; }
   return set.divFocus? 0.30*q+0.20*val+0.40*yl+0.10*g : 0.42*q+0.25*val+0.18*yl+0.15*g;
 }
-const pfVol=r=>r.vol30>0?pfClamp(r.vol30,0.08,1.2):0.35, pfBeta=r=>r.beta!=null&&isFinite(r.beta)?pfClamp(r.beta,-0.5,2.5):1;
+const pfVol=r=>{ const st=r&&r.st; if(st&&st.n>=60&&st.vS>0) return pfClamp(Math.sqrt(st.vS*250),0.08,1.2); return r.vol30>0?pfClamp(r.vol30,0.08,1.2):0.35; },   // a year of daily moves when we have it
+  pfBeta=r=>{ const st=r&&r.st; if(st&&st.n>=60&&st.vM>0) return pfClamp(st.cv/st.vM,-0.5,2.5); return r.beta!=null&&isFinite(r.beta)?pfClamp(r.beta,-0.5,2.5):1; };
 function pfBuild(set){
   const R=PF_RISK[set.risk], U=pfUniverse(set).filter(r=>pfBeta(r)<=R.maxBeta&&pfVol(r)<=R.maxVol);
   const ranked=U.map(r=>({r,s:pfScore(r,set)})).sort((a,b)=>b.s-a.s);
@@ -4997,7 +5038,7 @@ function pfTips(P,o={}){                    // plain-words meaning of each box, 
   return {
     ret:`<b>What it could earn in a normal year</b>, before costs and tax. Worked out as the safe rate (${PFS.rfUser&&!o.quick?"your own":"the SBP policy rate"}, ${fmt(set.rf,1)}%) + beta ${fmt(M.beta/Math.max(M.eq,0.01),2)} × the extra return shares pay for their risk (${fmt(set.erp,1)}%), with any cash earning the safe rate. It is an average: real years come in higher or lower.${!o.picks&&!o.noTarget&&set.target!=null?` Red means it is below your ${fmt(set.target,0)}% target; green means it meets it.`:""}`,
     over:`<b>The expected return over your ${mo}-month tenure</b>, compounded: about ${pfRs(T.r*A)} on ${pfRs(A)}. The <b>likely</b> range (${pfPct(T.lo,0)} to ${pfPct(T.hi,0)}) is where the result should land about two times in three.`,
-    vol:`<b>How much the value usually swings in a year</b> (volatility). ${pfPct(M.vol)} means in a typical year the value can end about ${pfPct(M.vol,0)} above or below the expected return. Based on each share's last 30 days of price moves and how it moves with the KSE-100; holding more, different shares lowers it.${!o.picks?` Green means it is within your ${PF_RISK[set.risk].l.toLowerCase()}-risk limit of ${fmt(PF_RISK[set.risk].vol*100,0)}%.`:""}`,
+    vol:`<b>How much the value usually swings in a year</b> (volatility). ${pfPct(M.vol)} means in a typical year the value can end about ${pfPct(M.vol,0)} above or below the expected return. Based on each share's last year of daily price moves and how it moves with the KSE-100; holding more, different shares lowers it.${!o.picks?` Green means it is within your ${PF_RISK[set.risk].l.toLowerCase()}-risk limit of ${fmt(PF_RISK[set.risk].vol*100,0)}%.`:""}`,
     bad:o.quick?`<b>A poor result that should come about once in 20 times</b> over your ${mo}-month tenure: expected return minus 1.65 × the risk for that period. On ${pfRs(A)} that is about ${pfRs(Math.abs(T.bad)*A)} ${T.bad<0?"lost":"gained"}. It is not the worst case: in a crash it can be worse${dd!=null&&dd<0?` (these shares' biggest falls in the past averaged ${pfPct(dd,0)})`:""}.`
       :`<b>A poor year that should come about once in 20 years</b>: expected return minus 1.65 × risk. On ${pfRs(A)} that is about ${pfRs(Math.abs(M.bad)*A)} ${M.bad<0?"lost":"gained"}. It is not the worst case: in a crash it can be worse${dd!=null&&dd<0?` (these shares' biggest falls in the past averaged ${pfPct(dd,0)})`:""}.`,
     beta:`<b>How closely it follows the KSE-100.</b> ${fmt(M.beta,2)} means when the index moves 10%, this portfolio tends to move about ${fmt(Math.abs(M.beta)*10,1)}%. Below 1 is calmer than the market; above 1 swings more, up and down.`,
@@ -5070,7 +5111,7 @@ function picksPage(){
         ${K.holdings.length?`<button class="linkbtn" id="pkClear">Clear all</button>`:""}</div></div></div>
     ${P?`<div class="card pf-res"><div class="hd"><span>${esc(K.name)} <small>${P.holdings.length} shares · ${pfRs(K.amount)}</small></span><span style="margin-left:auto"><button class="btn primary" id="pkSave">Save</button></span></div>
       <div class="bd">${pfMetricsHTML(P,{picks:true})}${pfTableHTML(P,true)}
-      <p class="note">Estimates, not advice. Safe rate = ${pfRateTxt()}. Expected return = safe rate + beta × extra return for share risk (${fmt(set.rf,1)}% + β × ${fmt(set.erp,1)}%). Risk uses each share's last 30 days of price moves and its beta to the KSE-100. Type a weight to change it; the rest stay in proportion.</p></div></div>`
+      <p class="note">Estimates, not advice. Safe rate = ${pfRateTxt()}. Expected return = safe rate + beta × extra return for share risk (${fmt(set.rf,1)}% + β × ${fmt(set.erp,1)}%). Risk uses each share's last year of daily price moves and its beta to the KSE-100. Type a weight to change it; the rest stay in proportion.</p></div></div>`
     :`<div class="card"><div class="bd muted">Add two or more companies above to see the portfolio's return and risk.</div></div>`}`;
   pfModeWire();
   const save=()=>{ K.name=($("#pkName").value||"My picks").trim().slice(0,40); K.amount=pfClamp(parseFloat($("#pkAmt").value)||1e6,10000,1e10); K.horizon=pfClamp(Math.round(parseFloat($("#pkMo").value)||12),1,120); };
@@ -5104,7 +5145,7 @@ function portfolioPage(){
       <div class="bd">${P.holdings.length?pfMetricsHTML(P)+pfTableHTML(P,PFS.edit):`<div class="pf-note warn">No shares fit all these rules. Loosen them: allow more sectors, lower the daily trading minimum, choose from all shares or pick a higher risk level.</div>`}
         ${PFS.edit?`<div class="pf-add"><input id="pfAddSym" list="pfSyms" placeholder="Add a share: type its symbol"><datalist id="pfSyms">${((S.data.all||[]).filter(r=>r.price>0)).map(r=>`<option value="${esc(r.sym)}">${esc(r.name||"")}</option>`).join("")}</datalist><button class="btn" id="pfAdd">Add</button>
           <label class="pf-chk small"><input type="checkbox" id="pfAutoCash" ${PFS.autoCash!==false?"checked":""}> keep cash to stay within the risk limit</label></div>`:""}
-        <p class="note">Estimates, not advice. Safe rate = ${pfRateTxt()}. Expected return = safe rate + beta × extra return for share risk (${fmt(P.set.rf,1)}% + β × ${fmt(P.set.erp,1)}%). Risk uses each share's last 30 days of price moves and its beta to the KSE-100. Share counts are rounded down at today's prices; the remainder stays as cash.</p></div></div>`:""}`}`;
+        <p class="note">Estimates, not advice. Safe rate = ${pfRateTxt()}. Expected return = safe rate + beta × extra return for share risk (${fmt(P.set.rf,1)}% + β × ${fmt(P.set.erp,1)}%). Risk uses each share's last year of daily price moves and its beta to the KSE-100. Share counts are rounded down at today's prices; the remainder stays as cash.</p></div></div>`:""}`}`;
   pfModeWire();
   if($("#pfBackQ")) $("#pfBackQ").onclick=()=>{ PFS.fromQuick=false; PFS.built=null; portfolioPage(); };
   if($("#pfQForm")) $("#pfQForm").onsubmit=e=>{ e.preventDefault(); const amount=pfClamp(parseFloat($("#pfQAmt").value)||1e6,10000,1e10), mo=pfClamp(Math.round(parseFloat($("#pfQMo").value)||12),1,120);
@@ -5135,7 +5176,7 @@ function portfolioPage(){
   document.querySelectorAll("[data-pfrm]").forEach(b=>b.onclick=()=>{ const L=pfAll().filter(x=>x.id!==b.dataset.pfrm); pfSaveAll(L); if(PFS.openId===b.dataset.pfrm) PFS.openId=null; portfolioPage(); });
 }
 /* ---------------- risk & return table: every share's statistics, with the working on click ---------------- */
-const RK=S.rk=S.rk||{q:"",uni:"KSE100",sec:"",sort:"sharpe",dir:-1,open:null,erp:7};
+const RK=S.rk=S.rk||{q:"",uni:"KSE100",sec:"",sort:"sharpe",dir:-1,open:null,erp:7,sel:[],lens:null,chart:true,how:true};
 const RK_D=250;                              // trading days in a year
 function rkStats(r){                         // everything the table and the working need, from the share's daily data
   const st=r&&r.st; if(!st||!(st.n>=60)) return null;
@@ -5191,29 +5232,95 @@ function rkWorking(r,x){                     // the step-by-step calculation for
     </div>
     <p class="note">Statistics are historical (last ~${n} trading days) and describe the past; they are not a forecast or advice. Return here is price change only; dividends (yield ${p((r.div||{}).yield||0)}) come on top.</p></div>`;
 }
+const RK_LENS={                              // ready-made ways to read the table when building a portfolio
+  sharpe:{l:"Best return per risk",d:"Shares that paid the most return over the safe rate for each unit of risk (highest Sharpe). A good core for most portfolios.",f:x=>x.sharpe>0,s:"sharpe",dir:-1},
+  defensive:{l:"Defensive",d:"Calmer shares: beta below 0.8 and below-average swings. They usually fall less when the market falls.",f:(x,m)=>x.beta<0.8&&x.sdS<=m.sd,s:"sd",dir:1},
+  diversifier:{l:"Diversifiers",d:"Shares that move least with the KSE-100 (correlation below 0.4). Adding them lowers a portfolio's risk more than their own risk suggests.",f:x=>x.corr<0.4,s:"corr",dir:1},
+  alpha:{l:"Beat the market",d:"Shares with positive alpha: they returned more last year than their market risk alone explains.",f:x=>x.alpha>0,s:"alpha",dir:-1},
+  income:{l:"Income",d:"Dividend yield of 7% or more with a positive Sharpe: cash income with reasonable risk.",f:(x,m,v)=>v.yl>=0.07&&x.sharpe>0,s:"yl",dir:-1}};
+function rkTags(x,v){                        // plain verdict chips for a share
+  if(!x) return "";
+  const t=[]; if(x.sharpe>=1) t.push(["Efficient","good","Sharpe 1 or more: strong return for its risk"]);
+  if(x.beta<0.8&&x.sdS<0.3) t.push(["Defensive","calm","Low beta and low swings"]); else if(x.beta>1.2) t.push(["Aggressive","hot","Beta above 1.2: amplifies market moves"]);
+  if(x.corr<0.4) t.push(["Diversifier","calm","Moves mostly on its own: lowers portfolio risk"]);
+  if(x.alpha<-0.05&&x.sharpe<0) t.push(["Lagging","bad","Earned less than the safe rate and its risk explains"]);
+  if(x.sdS>0.55) t.push(["Very volatile","hot","Swings more than 55% a year"]);
+  if(v.yl>=0.07) t.push(["Income","good","Dividend yield 7%+"]);
+  return t.slice(0,2).map(([l,c,d])=>`<span class="rk-tag ${c}" title="${esc(d)}">${l}</span>`).join("");
+}
+function rkSelPort(){                        // live summary of the ticked shares, equal weights
+  const sel=RK.sel||[]; if(!sel.length) return null;
+  const set={...pfDefaults(), amount:1000000, horizon:12, risk:"high", name:"From risk table"};
+  const P=pfFinish({set, holdings:sel.map(s=>({sym:s,w:1})), pool:sel.length, eq:1}, false);
+  const by=pfRows(), xs=sel.map(s=>rkStats(by[s])).filter(Boolean);
+  let num=0, den=0; for(let i=0;i<xs.length;i++) for(let j=i+1;j<xs.length;j++){ const a=xs[i], b=xs[j]; num+=a.beta*b.beta*a.varM/(a.sdS*b.sdS); den++; }   // single-index estimate of the average pairwise correlation
+  const avgSd=P.holdings.reduce((a,h)=>a+h.w*pfVol(by[h.sym]),0);
+  return {P, avgCorr:den?num/den:null, avgSd, secs:Object.keys(P.M.sectors).length};
+}
+function rkChart(L,mk){                      // risk (x) against return (y) for the shares in view
+  const pts=L.filter(o=>o.x&&isFinite(o.x.sdS)&&isFinite(o.x.ret)); if(pts.length<3||!mk) return "";
+  const W=760,H=320,pl=48,pr=16,pt=14,pb=36, xs=pts.map(o=>o.x.sdS), ys=pts.map(o=>o.x.ret);
+  const q=(a,p)=>{ const s=[...a].sort((x,y)=>x-y); return s[Math.min(s.length-1,Math.floor(p*(s.length-1)))]; };
+  const xMax=Math.max(mk.sdM*1.5,q(xs,0.97))*1.05, yLo=Math.min(0,q(ys,0.02),mk.rf)-0.05, yHi=Math.max(q(ys,0.98),mk.retM,mk.rf)+0.05;
+  const X=v=>pl+(Math.min(v,xMax)/xMax)*(W-pl-pr), Y=v=>pt+(1-(pfClamp(v,yLo,yHi)-yLo)/(yHi-yLo))*(H-pt-pb);
+  const step=v=>{ const r=v/5, p=Math.pow(10,Math.floor(Math.log10(r))), m=r/p; return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p; };
+  const xt=[], yt=[], sx=step(xMax), sy=step(yHi-yLo); for(let v=0;v<=xMax+1e-9;v+=sx) xt.push(v); for(let v=Math.ceil(yLo/sy)*sy;v<=yHi+1e-9;v+=sy) yt.push(v);
+  const slope=(mk.retM-mk.rf)/mk.sdM, sel=new Set(RK.sel||[]);
+  return `<div class="card rk-chart"><div class="hd"><span>Risk vs return <small>each dot is a share · higher and further left is better · click a dot to tick it</small></span></div><div class="bd">
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Scatter chart of risk against return for ${pts.length} shares">
+      ${yt.map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" class="g"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end">${fmt(v*100,0)}%</text>`).join("")}
+      ${xt.map(v=>`<text x="${X(v)}" y="${H-pb+16}" text-anchor="middle">${fmt(v*100,0)}%</text>`).join("")}
+      <text x="${(pl+W-pr)/2}" y="${H-4}" text-anchor="middle" class="ax">Risk: standard deviation a year →</text><text x="12" y="${pt+4}" class="ax" transform="rotate(-90 12 ${pt+4})" text-anchor="end">Return last year →</text>
+      <line x1="${X(0)}" y1="${Y(mk.rf)}" x2="${X(xMax)}" y2="${Y(mk.rf+slope*xMax)}" class="cml"/>
+      <text x="${X(xMax)-4}" y="${Y(mk.rf+slope*xMax)-6}" text-anchor="end" class="cmlt">market line: KSE-100's return per risk</text>
+      ${pts.map(o=>{ const on=sel.has(o.r.sym); return `<circle cx="${X(o.x.sdS).toFixed(1)}" cy="${Y(o.x.ret).toFixed(1)}" r="${on?6.5:4.5}" class="d ${on?"on":""} ${o.x.ret>mk.rf+slope*o.x.sdS?"ab":""}" data-rkpt="${esc(o.r.sym)}"><title>${esc(o.r.sym)}: return ${pfPct(o.x.ret)}, risk ${pfPct(o.x.sdS)}, Sharpe ${fmt(o.x.sharpe,2)}${on?" (ticked)":""}</title></circle>`; }).join("")}
+      <rect x="${X(mk.sdM)-6}" y="${Y(mk.retM)-6}" width="12" height="12" transform="rotate(45 ${X(mk.sdM)} ${Y(mk.retM)})" class="mk"><title>KSE-100: return ${pfPct(mk.retM)}, risk ${pfPct(mk.sdM)}</title></rect>
+      <text x="${X(mk.sdM)+10}" y="${Y(mk.retM)+4}" class="mkt">KSE-100</text>
+    </svg>
+    <div class="rk-leg"><span><i class="d ab"></i>above the market line: more return per risk than the index</span><span><i class="d"></i>below it</span><span><i class="d on"></i>ticked</span><span><i class="mk"></i>KSE-100</span></div></div></div>`;
+}
 function riskPage(){
   const app=$("#app");
   if(!(PRIVATE()&&S.pw)){ app.innerHTML=`<div class="pagehead"><div><h1>Risk & return table</h1></div></div><div class="empty">Unlock prices to see the risk and return of each share.</div>`; return; }
   if(!pfPolicy()) pfEnsureRate(()=>{ if((location.hash||"").startsWith("#/risk")) riskPage(); });
-  const L=rkRows(), withX=L.filter(o=>o.x), col=RK_COLS.find(c=>c[0]===RK.sort);
+  let L=rkRows(); const withX=L.filter(o=>o.x);
+  const mk=withX.length?withX.reduce((a,o)=>o.x.st.n>a.x.st.n?o:a,withX[0]).x:null, rf=((pfPolicy()||{}).r??12);
+  const LN=RK.lens&&RK_LENS[RK.lens]; if(LN){ const sds=withX.map(o=>o.x.sdS).sort((a,b)=>a-b), med={sd:sds[Math.floor(sds.length/2)]||0.3}; L=L.filter(o=>o.x&&LN.f(o.x,med,o.v)); }
+  const col=RK_COLS.find(c=>c[0]===RK.sort);
   const key=RK.sort==="sym"?null:col?col[2]:"sharpe";
   L.sort((a,b)=>{ if(RK.sort==="sym") return RK.dir*a.r.sym.localeCompare(b.r.sym); const va=a.v[key], vb=b.v[key]; if(va==null&&vb==null) return 0; if(va==null) return 1; if(vb==null) return -1; return RK.dir*(va-vb); });
   const secs=[...new Set(((S.data.all)||[]).map(r=>r.sector).filter(Boolean))].sort();
-  const mk=withX.length?withX.reduce((a,o)=>o.x.st.n>a.x.st.n?o:a,withX[0]).x:null, rf=((pfPolicy()||{}).r??12);
+  const sel=new Set(RK.sel), SP=rkSelPort();
   const th=(k,l,tip)=>`<th class="${k==="sym"?"l":""} rk-th ${RK.sort===k?"on":""}" data-rks="${k}"><span class="pf-tw" tabindex="0">${l}${RK.sort===k?(RK.dir<0?" ▾":" ▴"):""}${tip?`<span class="pf-tip" role="tooltip">${tip}</span>`:""}</span></th>`;
   const row=o=>{ const r=o.r, v=o.v, on=RK.open===r.sym;
-    return `<tr class="rk-r ${on?"on":""}" data-rko="${esc(r.sym)}"><td class="l rk-sym"><b>${esc(r.sym)}</b><small>${esc(secName(r.sector||""))}</small></td><td>${fmt(r.price,2)}</td>
+    return `<tr class="rk-r ${on?"on":""} ${sel.has(r.sym)?"sel":""}" data-rko="${esc(r.sym)}"><td class="l rk-sym"><label class="rk-ck" title="Tick to add to your portfolio"><input type="checkbox" data-rksel="${esc(r.sym)}" ${sel.has(r.sym)?"checked":""}></label><span><b>${esc(r.sym)}</b><small>${esc(secName(r.sector||""))}</small></span></td><td class="l rk-tags">${rkTags(o.x,v)}</td><td>${fmt(r.price,2)}</td>
       ${RK_COLS.map(([k,,f,fm])=>{ const val=v[f]; const cls=(k==="ret"||k==="alpha")&&val!=null?(val>=0?"pu":"pd"):k==="sharpe"&&val!=null?(val>=0.5?"pu":val<0?"pd":""):""; return `<td class="${cls}">${val==null||!isFinite(val)?"–":fm(val)}</td>`; }).join("")}</tr>
-      ${on?`<tr class="rk-d"><td colspan="${RK_COLS.length+2}">${o.x?rkWorking(r,o.x):`<div class="muted" style="padding:10px">Not enough daily prices yet for ${esc(r.sym)} (needs 60 trading days).</div>`}</td></tr>`:""}`; };
+      ${on?`<tr class="rk-d"><td colspan="${RK_COLS.length+3}">${o.x?rkWorking(r,o.x):`<div class="muted" style="padding:10px">Not enough daily prices yet for ${esc(r.sym)} (needs 60 trading days).</div>`}</td></tr>`:""}`; };
   app.innerHTML=`<div class="pagehead"><div><h1>Risk & return table</h1><p class="lead">Every share's variance, covariance, standard deviation, beta, correlation and return, from its last year of daily prices against the KSE-100. Click a share to see each calculation step by step.</p></div></div>
     ${mk?`<div class="rk-mk"><span><b>KSE-100</b> same period</span><span>Return <b>${pfPct(mk.retM)}</b></span><span>Std deviation <b>${pfPct(mk.sdM)}</b></span><span>Variance <b>${fmt(mk.varM,4)}</b></span><span>Safe rate <b>${fmt(rf,1)}%</b> <small>SBP policy rate</small></span><span>Extra return for share risk <b><input id="rkErp" type="number" value="${RK.erp}" min="0" max="20" step="0.5">%</b></span></div>`:""}
+    <div class="card rk-how ${RK.how?"":"shut"}"><div class="hd"><span>How to build a portfolio from this table</span><button class="linkbtn" id="rkHow">${RK.how?"Hide":"Show"}</button></div>
+      ${RK.how?`<div class="bd"><ol class="rk-steps4">
+        <li><b>Start with a lens</b><span>Pick one below, or sort by <b>Sharpe</b>: return over the safe rate per unit of risk. It puts the shares that rewarded risk best on top.</span></li>
+        <li><b>Tick 8 to 15 shares</b><span>Spread them over several sectors. Prefer some with <b>low correlation</b>: they cut risk the most. Check <b>beta</b> matches how much market swing you can take.</span></li>
+        <li><b>Watch the summary bar</b><span>It shows the ticked shares together: expected return, risk and beta. Portfolio risk ends up below the average share's risk: that is diversification at work.</span></li>
+        <li><b>Open it as a portfolio</b><span>Set your amount and tenure, adjust weights and save it to follow its value. <a href="#/learn/diversify">Learn why this works →</a></span></li></ol></div>`:""}</div>
+    <div class="rk-lens"><span class="muted small">Lens:</span>${Object.entries(RK_LENS).map(([k,o])=>`<button class="chip ${RK.lens===k?"on":""}" data-rkl="${k}">${o.l}</button>`).join("")}${RK.lens?`<button class="linkbtn" data-rkl="">Show all</button>`:""}</div>
+    ${LN?`<div class="rk-lensd"><span>${LN.d}</span>${L.length?`<button class="btn" id="rkTop">Tick the top ${Math.min(10,L.length)}</button>`:""}</div>`:""}
+    ${RK.chart?rkChart(L,mk):""}
     <div class="rk-ctl"><input id="rkQ" placeholder="Search a share" value="${esc(RK.q)}">
       <span class="seg" data-rku>${[["KSE100","KSE-100"],["KSE30","KSE-30"],["KMI","Shariah (KMI)"],["ALLSHR","All shares"]].map(([k,l])=>`<button data-v="${k}" class="${RK.uni===k?"on":""}">${l}</button>`).join("")}</span>
       <select id="rkSec"><option value="">All sectors</option>${secs.map(s=>`<option ${RK.sec===s?"selected":""} value="${esc(s)}">${esc(secName(s))}</option>`).join("")}</select>
-      <span class="muted small">${L.length} shares · click a column to sort, a share for its working</span></div>
-    <div class="tablewrap rk-wrap"><table class="scr-t rk-t"><thead><tr>${th("sym","Share","")}<th>Price</th>${RK_COLS.map(([k,l,,,t])=>th(k,l,t)).join("")}</tr></thead>
+      <span class="muted small">${L.length} shares · tick to add to a portfolio · click a share for its working</span><button class="linkbtn" id="rkChartT" style="margin-left:auto">${RK.chart?"Hide chart":"Show chart"}</button></div>
+    <div class="tablewrap rk-wrap"><table class="scr-t rk-t"><thead><tr>${th("sym","Share","")}<th class="l"><span class="pf-tw" tabindex="0">What it is<span class="pf-tip" role="tooltip">A quick verdict from the numbers: <b>Efficient</b> Sharpe 1+ · <b>Defensive</b> low beta and swings · <b>Aggressive</b> beta above 1.2 · <b>Diversifier</b> correlation below 0.4 · <b>Lagging</b> below the safe rate · <b>Very volatile</b> swings above 55% · <b>Income</b> yield 7%+</span></span></th><th>Price</th>${RK_COLS.map(([k,l,,,t])=>th(k,l,t)).join("")}</tr></thead>
       <tbody>${L.slice(0,120).map(row).join("")}</tbody></table></div>
-    ${!withX.length?`<p class="note">The new statistics fill in after today's data run.</p>`:""}`;
+    ${!withX.length?`<p class="note">The new statistics fill in after today's data run.</p>`:""}
+    ${SP?`<div class="rk-bar"><div class="rk-bi"><b>${SP.P.holdings.length} ticked</b><span class="muted small">${SP.secs} sector${SP.secs>1?"s":""} · equal weights</span></div>
+      <div class="rk-bi"><span>Expected return</span><b>${pfPct(SP.P.M.ret)}</b></div>
+      <div class="rk-bi"><span>Portfolio risk</span><b>${pfPct(SP.P.M.vol)}</b><span class="muted small">average share ${pfPct(SP.avgSd)}</span></div>
+      <div class="rk-bi"><span>Beta</span><b>${fmt(SP.P.M.beta,2)}</b></div>
+      ${SP.avgCorr!=null?`<div class="rk-bi"><span>Avg correlation</span><b>${fmt(SP.avgCorr,2)}</b></div>`:""}
+      <div class="rk-bi rk-bmsg">${SP.P.holdings.length<5?"Add a few more: 8 to 15 shares spread the risk better.":SP.P.M.vol<SP.avgSd*0.8?`Diversification cuts risk from ${pfPct(SP.avgSd,0)} to ${pfPct(SP.P.M.vol,0)}.`:"Add shares from other sectors to lower the risk further."}</div>
+      <button class="linkbtn" id="rkClr">Clear</button><button class="btn primary" id="rkGo">Open as portfolio →</button></div>`:""}`;
   if(L.length>120) setTimeout(()=>{ const tb=$(".rk-t tbody"); if(tb) tb.insertAdjacentHTML("beforeend",L.slice(120).map(row).join("")); },30);
   pfTipWire();
   const q=$("#rkQ"); q.oninput=()=>{ RK.q=q.value; clearTimeout(RK._t); RK._t=setTimeout(()=>{ riskPage(); const n=$("#rkQ"); if(n){ n.focus(); n.setSelectionRange(n.value.length,n.value.length); } },200); };
@@ -5221,8 +5328,179 @@ function riskPage(){
   $("#rkSec").onchange=e=>{ RK.sec=e.target.value; riskPage(); };
   if($("#rkErp")) $("#rkErp").onchange=e=>{ RK.erp=pfClamp(parseFloat(e.target.value)||7,0,20); riskPage(); };
   $(".rk-t thead").onclick=e=>{ const t=e.target.closest("[data-rks]"); if(!t) return; const k=t.dataset.rks; if(RK.sort===k) RK.dir*=-1; else { RK.sort=k; RK.dir=k==="sym"?1:-1; } riskPage(); };
-  $(".rk-t tbody").onclick=e=>{ if(e.target.closest(".rk-work")) return; const t=e.target.closest("[data-rko]"); if(!t) return; RK.open=RK.open===t.dataset.rko?null:t.dataset.rko; riskPage();
+  const tog=sym=>{ const i=RK.sel.indexOf(sym); if(i>=0) RK.sel.splice(i,1); else RK.sel.push(sym); const y=scrollY; riskPage(); scrollTo(0,y); };
+  document.querySelectorAll("[data-rkl]").forEach(b=>b.onclick=()=>{ RK.lens=b.dataset.rkl||null; if(RK.lens){ RK.sort=RK_LENS[RK.lens].s; RK.dir=RK_LENS[RK.lens].dir; } riskPage(); });
+  if($("#rkTop")) $("#rkTop").onclick=()=>{ L.filter(o=>o.x).slice(0,10).forEach(o=>{ if(!RK.sel.includes(o.r.sym)) RK.sel.push(o.r.sym); }); riskPage(); };
+  if($("#rkHow")) $("#rkHow").onclick=()=>{ RK.how=!RK.how; riskPage(); };
+  if($("#rkChartT")) $("#rkChartT").onclick=()=>{ RK.chart=!RK.chart; riskPage(); };
+  document.querySelectorAll("[data-rkpt]").forEach(c=>c.onclick=()=>tog(c.dataset.rkpt));
+  if($("#rkClr")) $("#rkClr").onclick=()=>{ RK.sel=[]; riskPage(); };
+  if($("#rkGo")) $("#rkGo").onclick=()=>{ PFS.mine={amount:1000000, horizon:12, holdings:RK.sel.map(s=>({sym:s,w:1/RK.sel.length})), name:"From risk table", how:"equal"}; location.hash="#/portfolio/picks"; };
+  $(".rk-t tbody").onclick=e=>{ if(e.target.closest(".rk-work")) return; const ck=e.target.closest("[data-rksel]"); if(ck){ tog(ck.dataset.rksel); return; } if(e.target.closest(".rk-ck")) return; const t=e.target.closest("[data-rko]"); if(!t) return; RK.open=RK.open===t.dataset.rko?null:t.dataset.rko; riskPage();
     setTimeout(()=>{ const o=document.querySelector(".rk-r.on"); if(o) o.scrollIntoView({block:"nearest",behavior:"smooth"}); },40); };
+}
+/* ---------------- Learn: short lessons that teach with the portal's own live data ---------------- */
+const LRN_KEY="fe.learnDone";
+const lrnDone=()=>{ try{ return JSON.parse(localStorage.getItem(LRN_KEY)||"{}"); }catch(e){ return {}; } };
+const lrnMark=(id,v)=>{ const d=lrnDone(); if(v) d[id]=1; else delete d[id]; try{ localStorage.setItem(LRN_KEY,JSON.stringify(d)); }catch(e){} };
+function lrnLive(){                          // live numbers for the examples, only when prices are unlocked
+  if(!(PRIVATE()&&S.pw&&S.data)) return null;
+  const by=pfRows(), k=((S.data.companies)||[]).map(r=>by[r.sym]||r).filter(r=>r&&r.price>0), xs=k.map(r=>({r,x:rkStats(r)})).filter(o=>o.x);
+  const lv=(S.data.index||{}).live||{}, pol=pfPolicy();
+  const pick=(f,s)=>{ const a=xs.filter(f).sort(s); return a[0]||null; };
+  return {by, k, xs, lv, rf:pol?pol.r:null, polD:pol?pol.d:null,
+    lowSd:pick(o=>o.x.sdS>0.1,(a,b)=>a.x.sdS-b.x.sdS), hiSd:pick(o=>o.x.sdS<1.2,(a,b)=>b.x.sdS-a.x.sdS),
+    bestSh:pick(()=>1,(a,b)=>(b.x.sharpe??-9)-(a.x.sharpe??-9)), lowCorr:pick(o=>o.x.corr>-1,(a,b)=>a.x.corr-b.x.corr),
+    hiBeta:pick(o=>o.x.beta<3,(a,b)=>b.x.beta-a.x.beta), loBeta:pick(o=>o.x.beta>0,(a,b)=>a.x.beta-b.x.beta),
+    mk:xs.length?xs.reduce((a,o)=>o.x.st.n>a.x.st.n?o:a,xs[0]).x:null};
+}
+const lrnEx=(L,f)=>{ if(!L) return `<div class="lrn-ex muted">🔒 Unlock prices to see this with today's real numbers.</div>`; try{ const h=f(L); return h?`<div class="lrn-ex"><b>Live example</b>${h}</div>`:""; }catch(e){ return ""; } };
+const lrnSym=o=>`<a href="#/c/${esc(o.r.sym)}"><b>${esc(o.r.sym)}</b></a>`;
+const LESSONS=[
+ {id:"market",lvl:"Basics",t:"How the stock market works",min:4,
+  body:()=>`<p>A <b>share</b> is a small piece of ownership in a company. When you own shares you share in its profits, through <b>dividends</b> and through the share price rising as the business grows. Shares of listed companies trade on the <b>Pakistan Stock Exchange (PSX)</b> through a licensed broker.</p>
+   <p>A share price moves with supply and demand: buyers push it up, sellers push it down. Over the long run it follows the company's <b>earnings</b>; day to day it also follows news, interest rates, flows of foreign and local money, and mood.</p>
+   <p>An <b>index</b> sums up many shares in one number. The <b>KSE-100</b> tracks 100 large companies, weighted by the value of their freely traded shares, so big companies move it most. The <b>KMI-30</b> and <b>KMI All Share</b> hold Shariah-compliant shares only.</p>`,
+  ex:L=>L.lv.level?`<p>The KSE-100 is at <b>${fmt(L.lv.level,0)}</b> right now. It is made of shares like ${L.k.slice().sort((a,b)=>(b.weight||0)-(a.weight||0)).slice(0,4).map(r=>`<a href="#/c/${esc(r.sym)}"><b>${esc(r.sym)}</b></a>`).join(", ")}, the biggest by index weight.</p>`:"",
+  go:[["#/market","Home: today's market"],["#/indices","All indices"]],
+  quiz:[["Why does a big company move the KSE-100 more than a small one?",["It trades more often","The index is weighted by company size (free-float value)","Big companies are always safer"],1,"The KSE-100 weights each share by the value of its freely traded shares, so larger companies carry more weight."],
+        ["What does a share give you?",["A loan to the company","A part-ownership in the company","A fixed interest payment"],1,"A share is part-ownership: you share in profits through dividends and price growth. A loan with fixed interest is a bond or T-bill."]]},
+ {id:"return",lvl:"Risk & return",t:"Return: what you earn",min:4,
+  body:()=>`<p><b>Return</b> is what an investment earns, as a percentage of what you paid. It has two parts:</p>
+   <div class="lrn-f">Total return = price change + dividends<br><small>= (price now − price paid + dividends received) ÷ price paid</small></div>
+   <p>Returns <b>compound</b>: each year's gain earns gains of its own. Rs 100,000 growing 15% a year becomes about Rs 201,000 in 5 years and Rs 405,000 in 10.</p>
+   <p>Always compare a return with the <b>safe rate</b>: what you could earn with almost no risk in T-bills or a money market fund, which follows the SBP policy rate. A share only paid you for its risk if it beat that.</p>`,
+  ex:L=>L.rf!=null?`<p>The SBP policy rate is <b>${fmt(L.rf,1)}%</b> (set ${esc(dateTxt(L.polD))}). ${L.mk?`Over the last year the KSE-100 returned <b>${pfPct(L.mk.retM)}</b>, so it ${L.mk.retM>L.rf/100?`beat the safe rate by ${pfPct(L.mk.retM-L.rf/100)}`:"did not beat the safe rate"}.`:""}</p>`:"",
+  tool:"compound", go:[["#/risk","Risk & return table: every share's return"]],
+  quiz:[["You bought at Rs 100, it is now Rs 110 and paid a Rs 5 dividend. Total return?",["10%","15%","5%"],1,"(110 − 100 + 5) ÷ 100 = 15%. Dividends are part of the return."],
+        ["A share returned 10% when the safe rate was 12%. What does that mean?",["It did well","Cash would have earned more, with less risk","It beat the market"],1,"It earned less than the safe rate, so its risk was not rewarded."]]},
+ {id:"risk",lvl:"Risk & return",t:"Risk: variance and standard deviation",min:5,
+  body:()=>`<p>In investing, <b>risk</b> means how much returns can differ from what you expect. We measure it from how much the price has swung.</p>
+   <div class="lrn-f">Variance s² = average of (each day's return − average return)²<br>Standard deviation σ = √variance</div>
+   <p>Daily figures are made yearly by multiplying the variance by about 250 trading days (and the standard deviation by √250). A yearly standard deviation of 25% means that in a typical year the return can land about 25 points above or below its average; in a bad year, more.</p>
+   <p>Higher risk is not bad in itself: it is the price of a chance of higher return. What matters is whether you are <b>paid</b> for it, and whether you could live with the swings.</p>`,
+  ex:L=>L.lowSd&&L.hiSd?`<p>${lrnSym(L.lowSd)} is one of the steadiest KSE-100 shares: standard deviation <b>${pfPct(L.lowSd.x.sdS)}</b> a year. ${lrnSym(L.hiSd)} is one of the most volatile: <b>${pfPct(L.hiSd.x.sdS)}</b>. ${L.mk?`The KSE-100 itself: ${pfPct(L.mk.sdM)}, lower than most single shares because it holds many.`:""}</p>`:"",
+  go:[["#/risk","Risk & return table: click any share for its working"]],
+  quiz:[["A share's yearly standard deviation is 40%, another's 20%. Which is riskier?",["The 20% one","The 40% one","They are the same if returns match"],1,"Higher standard deviation means bigger swings around the average."],
+        ["How is daily variance turned into yearly?",["× 12","× about 250 trading days","× 365"],1,"Markets trade about 250 days a year, so daily variance × 250 (standard deviation × √250)."]]},
+ {id:"diversify",lvl:"Risk & return",t:"Diversification: covariance and correlation",min:6,
+  body:()=>`<p>When you hold several shares, the risk of the whole is <b>less than the average risk of the parts</b>, because they don't all fall at the same time. How much less depends on how they move together.</p>
+   <p><b>Covariance</b> measures whether two returns move together (positive) or opposite (negative). Scaled to a range of −1 to +1 it becomes <b>correlation</b>:</p>
+   <div class="lrn-f">ρ = cov(A, B) ÷ (σ<sub>A</sub> × σ<sub>B</sub>)<br>Portfolio risk² = w<sub>A</sub>²σ<sub>A</sub>² + w<sub>B</sub>²σ<sub>B</sub>² + 2·w<sub>A</sub>w<sub>B</sub>·ρ·σ<sub>A</sub>σ<sub>B</sub></div>
+   <p>With ρ = +1 nothing is gained. The lower the correlation, the more the swings cancel out. Spreading money over <b>8 to 15 shares in different sectors</b> removes most of each company's own risk; what is left is <b>market risk</b>, which no amount of spreading removes.</p>
+   <p>Try it: move the correlation slider and watch the portfolio's risk fall below both shares' average.</p>`,
+  ex:L=>L.lowCorr?`<p>${lrnSym(L.lowCorr)} has one of the lowest correlations with the KSE-100: <b>${fmt(L.lowCorr.x.corr,2)}</b>. Adding a share like it to a portfolio of banks and cements lowers the risk more than its own ${pfPct(L.lowCorr.x.sdS,0)} swing suggests.</p>`:"",
+  tool:"diversify", go:[["#/risk","Risk table: use the Diversifiers lens"],["#/portfolio/picks","Check your own picks"]],
+  quiz:[["Two shares have correlation +1. Holding both instead of one…",["Cuts risk a lot","Does not reduce risk","Removes all risk"],1,"Perfectly correlated shares move together, so nothing cancels out."],
+        ["Which risk can diversification NOT remove?",["A company's own news","Market-wide risk","A sector scandal"],1,"Spreading removes company and sector risk; risk that hits the whole market remains."]]},
+ {id:"capm",lvl:"Risk & return",t:"Beta and expected return (CAPM)",min:5,
+  body:()=>`<p><b>Beta</b> measures how much a share moves with the market. It is the share's covariance with the KSE-100 divided by the KSE-100's variance.</p>
+   <div class="lrn-f">β = cov(share, KSE-100) ÷ variance(KSE-100)</div>
+   <p>β = 1 moves like the market; 1.5 tends to move 15% when the index moves 10%; 0.6 about 6%. High-beta shares do best in rallies and worst in sell-offs.</p>
+   <p>The <b>Capital Asset Pricing Model (CAPM)</b> says a share should be expected to earn the safe rate plus a reward for its market risk only, since company risk can be diversified away:</p>
+   <div class="lrn-f">Expected return = R<sub>f</sub> + β × (market return − R<sub>f</sub>)</div>
+   <p>The bracket is the <b>equity risk premium</b>: the extra return shares are expected to pay over the safe rate. The portal uses the SBP policy rate as R<sub>f</sub> and 7% as the premium (you can change it).</p>`,
+  ex:L=>L.hiBeta&&L.loBeta?`<p>${lrnSym(L.hiBeta)} has a beta of <b>${fmt(L.hiBeta.x.beta,2)}</b>; ${lrnSym(L.loBeta)} only <b>${fmt(L.loBeta.x.beta,2)}</b>. With the policy rate at ${fmt(L.rf??12,1)}%, CAPM expects ${pfPct(L.hiBeta.x.capm)} from the first and ${pfPct(L.loBeta.x.capm)} from the second.</p>`:"",
+  tool:"capm", go:[["#/risk","Risk table: sort by Beta"]],
+  quiz:[["A share has beta 1.5. The KSE-100 falls 10%. Typically the share…",["Falls about 15%","Falls about 10%","Rises 5%"],0,"Beta 1.5 amplifies market moves: about 1.5 × 10% = 15%."],
+        ["Why does CAPM reward only beta, not total risk?",["Company risk can be diversified away","Beta is easier to measure","Total risk doesn't matter to anyone"],0,"Investors can remove company-specific risk by holding many shares, so only market risk earns a reward."]]},
+ {id:"sharpe",lvl:"Risk & return",t:"Return per risk: Sharpe and alpha",min:4,
+  body:()=>`<p>A 30% return with wild swings may be worse than 20% with calm ones. These ratios compare return with the risk taken:</p>
+   <div class="lrn-f">Sharpe = (return − R<sub>f</sub>) ÷ standard deviation<br>Sortino = (return − R<sub>f</sub>) ÷ downside deviation<br>Alpha = return − [R<sub>f</sub> + β × (market return − R<sub>f</sub>)]</div>
+   <p><b>Sharpe</b> above 1 is very good, 0.5 to 1 good, below 0 means cash did better. <b>Sortino</b> counts only falls as risk. <b>Alpha</b> is the return beyond what the share's market risk explains; positive alpha means it beat the market for its risk.</p>
+   <p>These are measured on the past. A high Sharpe last year is a clue worth checking, not a promise.</p>`,
+  ex:L=>L.bestSh?`<p>The best Sharpe in the KSE-100 right now is ${lrnSym(L.bestSh)}: <b>${fmt(L.bestSh.x.sharpe,2)}</b> (return ${pfPct(L.bestSh.x.ret)}, risk ${pfPct(L.bestSh.x.sdS)}, alpha ${pfPct(L.bestSh.x.alpha)}).</p>`:"",
+  tool:"sharpe", go:[["#/risk","Risk table: Best return per risk lens"]],
+  quiz:[["Share A: return 30%, risk 40%. Share B: return 22%, risk 15%. Safe rate 12%. Better Sharpe?",["A","B","Equal"],1,"A: (30−12)/40 = 0.45. B: (22−12)/15 = 0.67. B paid more per unit of risk."],
+        ["Negative alpha means the share…",["Fell in price","Returned less than its market risk explains","Has negative beta"],1,"Alpha compares the return with what CAPM required for its beta."]]},
+ {id:"value",lvl:"Analysis",t:"Valuation: P/E, EPS and dividend yield",min:5,
+  body:()=>`<p>A good company can still be a poor buy if its price is too high. Simple yardsticks:</p>
+   <div class="lrn-f">EPS = profit after tax ÷ number of shares<br>P/E = price ÷ EPS (last 12 months)<br>Earnings yield = 1 ÷ P/E · Dividend yield = dividends of 12 months ÷ price</div>
+   <p>A P/E of 5 means you pay Rs 5 for each Rs 1 of yearly profit. Compare P/E with the <b>sector</b> (banks and tech are valued differently) and with the company's own history. A low P/E can mean a bargain, or that profits are expected to fall.</p>
+   <p>Compare the <b>earnings yield</b> with the policy rate: when it is far above the safe rate, shares are cheap relative to fixed income.</p>`,
+  ex:L=>{ const a=L.k.filter(r=>r.pe>0&&r.sectorPe>0).sort((a,b)=>a.pe/a.sectorPe-b.pe/b.sectorPe)[0], d=L.k.filter(r=>(r.div||{}).yield).sort((a,b)=>b.div.yield-a.div.yield)[0];
+    return (a?`<p><a href="#/c/${esc(a.sym)}"><b>${esc(a.sym)}</b></a> trades at a P/E of <b>${fmt(a.pe,1)}</b> against its sector's ${fmt(a.sectorPe,1)}: an earnings yield of ${pfPct(1/a.pe)}${L.rf!=null?` vs the ${fmt(L.rf,1)}% policy rate`:""}. Worth asking why it is so cheap.</p>`:"")+(d?`<p>Highest dividend yield in the KSE-100: <a href="#/c/${esc(d.sym)}"><b>${esc(d.sym)}</b></a> at <b>${pfPct(d.div.yield)}</b>.</p>`:""); },
+  tool:"pe", go:[["#/companies","All companies: sort by P/E or yield"],["#/analysis/screener","Screener"]],
+  quiz:[["Price Rs 200, EPS Rs 25. P/E?",["8","25","0.125"],0,"200 ÷ 25 = 8: you pay Rs 8 for each Rs 1 of yearly profit."],
+        ["Why compare P/E within a sector?",["Sectors have different growth and risk, so different normal P/Es","It is a PSX rule","P/E only works for banks"],0,"A 'cheap' P/E in one sector may be normal or expensive in another."]]},
+ {id:"results",lvl:"Analysis",t:"Reading company results",min:4,
+  body:()=>`<p>Listed companies publish results every quarter. The portal reads them for you; focus on:</p>
+   <ul><li><b>Revenue (sales)</b>: is the business growing?</li><li><b>Profit after tax</b> and <b>EPS</b>: is it making more money per share? Compare with the <b>same quarter last year</b> (YoY), since many businesses are seasonal.</li><li><b>One-offs</b>: a gain from selling land can make one quarter look great. The portal flags these.</li><li><b>Dividend</b>: a payout announced with the results; the share usually drops by about the dividend on the ex-date.</li></ul>
+   <p>The price often reacts to results versus <b>what was expected</b>, not versus last year. Good results that were expected can still see the price fall.</p>`,
+  ex:L=>{ const g=L.k.filter(r=>(r.psx||{}).patYoY!=null).sort((a,b)=>b.psx.patYoY-a.psx.patYoY)[0]; return g?`<p>Biggest profit growth in the latest KSE-100 results: <a href="#/c/${esc(g.sym)}"><b>${esc(g.sym)}</b></a>, profit up <b>${pfPct(g.psx.patYoY,0)}</b> on a year ago.</p>`:""; },
+  go:[["#/results","Results season"],["#/announcements","Announcements"]],
+  quiz:[["Why compare a quarter with the same quarter last year?",["Many businesses are seasonal","It is easier","PSX requires it"],0,"Comparing like with like removes seasonal effects."],
+        ["A company's profit jumped because it sold a building. This is…",["Recurring profit","A one-off","Revenue"],1,"It won't repeat, so it shouldn't be valued like regular profit."]]},
+ {id:"technical",lvl:"Analysis",t:"Charts: trend, moving averages and RSI",min:5,
+  body:()=>`<p>Technical analysis reads the price chart for timing. Three basics the portal shows:</p>
+   <ul><li><b>Trend</b>: higher highs and higher lows = uptrend. The portal calls the trend from the 50- and 200-day moving averages.</li><li><b>Moving average</b>: the average price of the last N days. Price above a rising 200-day average is a healthy long-term sign; a 50-day crossing above the 200-day is a "golden cross".</li><li><b>RSI (0 to 100)</b>: momentum over 14 days. Above 70 is "overbought" (stretched), below 30 "oversold". Strong trends can stay above 70 for long.</li><li><b>Support / resistance</b>: price levels where buying or selling has stopped moves before.</li></ul>
+   <p>Charts help with <b>when</b>; results and valuation tell you <b>what</b>. Traders lean on charts, investors on fundamentals; combining both helps.</p>`,
+  ex:L=>{ const u=L.k.filter(r=>r.trend==="Uptrend").length, d=L.k.filter(r=>r.trend==="Downtrend").length, h=L.k.filter(r=>r.rsi>70).map(r=>r.sym).slice(0,4); return `<p>Right now <b>${u}</b> KSE-100 shares are in an uptrend and <b>${d}</b> in a downtrend.${h.length?` RSI above 70 (stretched): ${h.map(s=>`<a href="#/c/${esc(s)}"><b>${esc(s)}</b></a>`).join(", ")}.`:""}</p>`; },
+  go:[["#/analysis/breadth","Market breadth"],["#/compare","Compare charts"]],
+  quiz:[["RSI of 78 suggests the share is…",["Oversold","Stretched after a strong run","Certain to fall tomorrow"],1,"Above 70 is called overbought; it warns of a stretched move but is not a sell signal on its own."],
+        ["Price above a rising 200-day moving average is usually read as…",["A healthy long-term trend","A crash signal","Meaningless"],0,"It suggests the long-term trend is up."]]},
+ {id:"macro",lvl:"Analysis",t:"The economy: rates, inflation, rupee, flows",min:5,
+  body:()=>`<p>The whole market moves with a few big forces:</p>
+   <ul><li><b>SBP policy rate</b>: when rates fall, fixed income pays less and borrowing gets cheaper, so money tends to move into shares (and valuations rise). Rising rates do the opposite. Banks earn more when rates are high.</li><li><b>Inflation</b>: drives what SBP does with rates.</li><li><b>Rupee (USD/PKR)</b>: a weaker rupee helps exporters (textiles, IT) and hurts importers and companies with dollar debt.</li><li><b>Oil and commodities</b>: matter for oil companies, refineries, power, fertilizer and cement costs.</li><li><b>Flows (FIPI / LIPI)</b>: who is buying. Heavy foreign selling can weigh on prices even when news is good.</li></ul>`,
+  ex:L=>L.rf!=null?`<p>The policy rate is <b>${fmt(L.rf,1)}%</b>, set ${esc(dateTxt(L.polD))}. See the Economy page for inflation, reserves and the rupee, and the calendar for the next SBP meeting.</p>`:"",
+  go:[["#/analysis/economy","Economy"],["#/analysis/flows","Foreign & local flows"]],
+  quiz:[["SBP cuts the policy rate. Usually shares…",["Benefit, as fixed income pays less","Fall sharply","Are not affected"],0,"Lower rates make shares more attractive versus T-bills and cut companies' borrowing costs."],
+        ["A weaker rupee usually helps…",["Exporters such as textiles and IT","Companies with large dollar loans","Importers"],0,"Exporters earn dollars, worth more rupees when the rupee weakens."]]},
+ {id:"build",lvl:"Portfolio",t:"Building a portfolio step by step",min:5,
+  body:()=>`<ol><li><b>Set your goal and time</b>: money needed within a year belongs mostly in safe assets; shares need years to ride out bad patches.</li><li><b>Decide your risk</b>: how big a fall could you sit through without selling? That sets low, medium or high risk.</li><li><b>Choose a core</b>: 8 to 15 shares across sectors, favouring good return per risk (Sharpe) and reasonable valuation.</li><li><b>Spread it</b>: no single share above 10 to 15%, no sector above 25 to 30%; add a few low-correlation shares.</li><li><b>Size by risk</b>: steadier shares can take a bigger weight; keep some cash at the safe rate if the swings are more than you want.</li><li><b>Review and rebalance</b>: every few months, or after results, trim what grew too big and replace shares whose story changed.</li></ol>
+   <p>The portal does steps 2 to 5 for you in the Portfolio builder, or lets you pick shares yourself and see the result.</p>`,
+  ex:null, go:[["#/portfolio","Portfolio builder"],["#/risk","Risk & return table"],["#/portfolio/picks","Check your own picks"]],
+  quiz:[["Why limit any single share to 10–15% of the portfolio?",["So one bad surprise can't do serious damage","It is a legal limit","Small weights earn more"],0,"Concentration means one company's bad news can sink the whole portfolio."],
+        ["Rebalancing means…",["Selling everything once a year","Bringing weights back to plan by trimming winners and topping up laggards","Only buying more"],1,"It keeps the risk you chose from drifting."]]},
+ {id:"riskmgmt",lvl:"Portfolio",t:"Managing risk: position size and stop-loss",min:4,
+  body:()=>`<p>Good investors survive their mistakes. A few habits:</p>
+   <ul><li><b>Position sizing</b>: decide how much of your capital you are willing to lose on one idea (often 1 to 2%), then size the position from where you would exit.</li><li><b>Stop-loss</b>: a pre-set price at which you sell if you were wrong. Set it before you buy, at a level that would show the idea failed (for example below support).</li><li><b>Liquidity</b>: thinly traded shares can be hard to sell in a fall; the portal shows how much trades each day.</li><li><b>Avoid leverage</b> unless you understand it: borrowed money magnifies losses too.</li><li><b>Keep a record</b>: why you bought, and what would make you sell.</li></ul>`,
+  ex:null, tool:"size", go:[["#/companies","Companies: check daily traded value"]],
+  quiz:[["Capital Rs 1,000,000, risk 1% per trade, buy at Rs 100, stop at Rs 92. How many shares?",["1,250","10,000","800"],0,"Risk = Rs 10,000. Risk per share = Rs 8. 10,000 ÷ 8 = 1,250 shares."],
+        ["When should a stop-loss be set?",["Before buying","After the price falls","Never"],0,"Deciding the exit in advance keeps emotion out of it."]]}];
+const LRN_GLOSS=[["Alpha","Return beyond what a share's market risk (beta) explains. Positive = beat the market for its risk."],["Beta","How much a share moves with the KSE-100. 1 = like the market; above 1 = bigger swings."],["Bonus shares","Free extra shares given to shareholders; the price adjusts down so total value is unchanged."],["Book value","Company's assets minus liabilities, per share."],["CAPM","Capital Asset Pricing Model: expected return = safe rate + beta × equity risk premium."],["Correlation","How closely two returns move together, from −1 (opposite) to +1 (together)."],["Covariance","Whether two returns move together (positive) or opposite (negative); correlation scaled by both risks."],["Dividend","Cash a company pays shareholders out of profit."],["Dividend yield","Dividends of the last 12 months ÷ share price."],["Diversification","Spreading money over many shares so one company's bad news hurts less."],["Drawdown","Fall from a peak to a low. The biggest one shows how bad things got."],["EPS","Earnings per share: profit after tax ÷ number of shares."],["Equity risk premium","Extra return shares are expected to pay over the safe rate."],["Ex-date","First day a share trades without its latest dividend or bonus; the price usually drops by about that amount."],["FIPI / LIPI","Foreign and local investors' net buying or selling of shares."],["Free float","Shares available to trade, excluding those held by sponsors and the government."],["Index","One number tracking a group of shares, like the KSE-100."],["KMI-30","Index of 30 Shariah-compliant shares."],["Liquidity","How easily a share can be bought or sold without moving its price."],["Market cap","Share price × number of shares: the market's value of the company."],["Moving average","Average price of the last N days; smooths out noise to show the trend."],["P/E ratio","Price ÷ EPS: how many rupees you pay for each rupee of yearly profit."],["Policy rate","The SBP's key interest rate; sets the safe rate for the economy."],["Portfolio","All the investments you hold together."],["R²","Share of a stock's ups and downs explained by the market (correlation squared)."],["Rebalancing","Bringing portfolio weights back to plan."],["Right shares","New shares offered to existing holders, usually below market price."],["RSI","Relative Strength Index (0–100): momentum. Above 70 stretched, below 30 oversold."],["Safe rate (Rf)","Return on an almost risk-free investment, like T-bills; the portal uses the SBP policy rate."],["Sharpe ratio","(Return − safe rate) ÷ standard deviation: return per unit of risk."],["Sortino ratio","Like Sharpe but only counts falls as risk."],["Standard deviation","How much returns swing around their average; the usual measure of risk."],["Stop-loss","A price set in advance at which you sell to limit a loss."],["Support / resistance","Price levels where buying (support) or selling (resistance) has stopped moves before."],["Treynor ratio","(Return − safe rate) ÷ beta: return per unit of market risk."],["Value at Risk (VaR)","A loss level that should be exceeded only rarely, e.g. on 1 day in 20 (95%)."],["Variance","Standard deviation squared: the spread of returns."],["Volatility","How much a price swings; usually its standard deviation."],["YoY","Year on year: compared with the same period last year."]];
+function lrnTool(k){                         // small try-it calculators
+  const n=(id,v,min,max,step,l,u="")=>`<label class="lrn-in"><span>${l}</span><span class="lrn-u"><input type="number" id="${id}" value="${v}" min="${min}" max="${max}" step="${step}">${u}</span></label>`;
+  const rng=(id,v,min,max,step,l)=>`<label class="lrn-in lrn-rg"><span>${l} <b id="${id}V">${v}</b></span><input type="range" id="${id}" value="${v}" min="${min}" max="${max}" step="${step}"></label>`;
+  const rf=(pfPolicy()||{}).r??12;
+  const T={compound:[`${n("tcA",100000,1000,1e9,1000,"Amount (Rs)")}${n("tcR",15,-50,100,0.5,"Return a year","%")}${n("tcY",5,1,40,1,"Years")}`,()=>{ const a=+$("#tcA").value, r=+$("#tcR").value/100, y=+$("#tcY").value, fv=a*Math.pow(1+r,y); return `Rs ${fmt(a,0)} becomes <b>Rs ${fmt(fv,0)}</b> after ${y} years: a gain of ${pfPct(fv/a-1,0)}, of which ${pfRs(fv-a-a*r*y)} is return earned on earlier returns.`; }],
+    diversify:[`${n("tdA",30,1,150,1,"Share A risk","%")}${n("tdB",25,1,150,1,"Share B risk","%")}${rng("tdR",0.3,-1,1,0.05,"Correlation")}${rng("tdW",50,0,100,5,"Weight in A (%)")}`,()=>{ const a=+$("#tdA").value/100, b=+$("#tdB").value/100, r=+$("#tdR").value, w=+$("#tdW").value/100; $("#tdRV").textContent=fmt(r,2); $("#tdWV").textContent=fmt(w*100,0);
+      const sp=Math.sqrt(w*w*a*a+(1-w)*(1-w)*b*b+2*w*(1-w)*r*a*b), avg=w*a+(1-w)*b; return `Portfolio risk <b>${pfPct(sp)}</b> vs ${pfPct(avg)} average of the two. Diversification removes <b>${pfPct(Math.max(0,avg-sp))}</b> of risk.<div class="lrn-bars"><div><span>Average</span><i style="width:${Math.min(100,avg/Math.max(a,b)*100)}%"></i></div><div><span>Portfolio</span><i class="p" style="width:${Math.min(100,sp/Math.max(a,b)*100)}%"></i></div></div>`; }],
+    capm:[`${n("tkF",rf,0,40,0.25,"Safe rate (policy)","%")}${rng("tkB",1,0,2.5,0.05,"Beta")}${n("tkE",7,0,20,0.5,"Equity risk premium","%")}`,()=>{ const f=+$("#tkF").value/100, b=+$("#tkB").value, e=+$("#tkE").value/100; $("#tkBV").textContent=fmt(b,2); return `Expected return = ${pfPct(f)} + ${fmt(b,2)} × ${pfPct(e)} = <b>${pfPct(f+b*e)}</b> a year. If the KSE-100 fell 10%, this share would typically fall about ${fmt(b*10,1)}%.`; }],
+    sharpe:[`${n("tsR",25,-80,200,0.5,"Return","%")}${n("tsF",rf,0,40,0.25,"Safe rate","%")}${n("tsS",30,1,150,1,"Risk (std dev)","%")}`,()=>{ const r=+$("#tsR").value, f=+$("#tsF").value, s=+$("#tsS").value, sh=(r-f)/s; return `Sharpe = (${fmt(r,1)} − ${fmt(f,1)}) ÷ ${fmt(s,0)} = <b>${fmt(sh,2)}</b>: ${sh>1?"very good":sh>0.5?"good":sh>0?"positive but thin":"cash did better"}.`; }],
+    pe:[`${n("tpP",200,0.1,1e6,0.5,"Price (Rs)")}${n("tpE",25,-1e4,1e5,0.1,"EPS, 12 months (Rs)")}${n("tpD",12,0,1e5,0.5,"Dividends, 12 months (Rs)")}`,()=>{ const p=+$("#tpP").value, e=+$("#tpE").value, d=+$("#tpD").value; if(e<=0) return `With a loss (EPS ≤ 0) P/E has no meaning: look at sales and the path back to profit.`; return `P/E <b>${fmt(p/e,1)}</b> · earnings yield <b>${pfPct(e/p)}</b> vs ${fmt(rf,1)}% policy rate · dividend yield <b>${pfPct(d/p)}</b> · payout ${pfPct(d/e,0)} of profit.`; }],
+    size:[`${n("tzC",1000000,1000,1e10,10000,"Capital (Rs)")}${n("tzR",1,0.1,10,0.1,"Risk per trade","%")}${n("tzE",100,0.1,1e6,0.1,"Buy price (Rs)")}${n("tzS",92,0,1e6,0.1,"Stop-loss (Rs)")}`,()=>{ const c=+$("#tzC").value, r=+$("#tzR").value/100, e=+$("#tzE").value, s=+$("#tzS").value; if(s>=e) return "Set the stop-loss below the buy price."; const q=Math.floor(c*r/(e-s)); return `Risk Rs ${fmt(c*r,0)} ÷ Rs ${fmt(e-s,2)} a share = <b>${fmt(q,0)} shares</b> (Rs ${fmt(q*e,0)}, ${pfPct(q*e/c,0)} of capital). If the stop is hit you lose about ${pfRs(q*(e-s))}.`; }]};
+  return T[k];
+}
+function learnPage(id){
+  const app=$("#app"), D=lrnDone(), L=lrnLive(), les=LESSONS.find(x=>x.id===id);
+  const lvls=[...new Set(LESSONS.map(x=>x.lvl))], nDone=LESSONS.filter(x=>D[x.id]).length;
+  const side=`<aside class="lrn-side"><div class="lrn-prog"><b>${nDone} of ${LESSONS.length} lessons done</b><div class="lrn-pb"><i style="width:${nDone/LESSONS.length*100}%"></i></div></div>
+    ${lvls.map(l=>`<div class="lrn-lv">${l}</div>${LESSONS.filter(x=>x.lvl===l).map(x=>`<a href="#/learn/${x.id}" class="lrn-li ${x.id===id?"on":""} ${D[x.id]?"done":""}"><span class="lrn-ck">${D[x.id]?"✓":""}</span>${x.t}</a>`).join("")}`).join("")}
+    <a href="#/learn/glossary" class="lrn-li ${id==="glossary"?"on":""}"><span class="lrn-ck">≡</span>Glossary</a></aside>`;
+  let main;
+  if(id==="glossary"){ main=`<div class="card"><div class="hd"><span>Glossary <small>${LRN_GLOSS.length} terms</small></span><input id="lrnQ" placeholder="Search a term" style="margin-left:auto"></div><div class="bd lrn-gl">${LRN_GLOSS.map(([t,d])=>`<div class="lrn-g" data-t="${esc((t+" "+d).toLowerCase())}"><b>${t}</b><span>${d}</span></div>`).join("")}</div></div>`; }
+  else if(les){ const i=LESSONS.indexOf(les), tool=les.tool&&lrnTool(les.tool), prev=LESSONS[i-1], next=LESSONS[i+1];
+    main=`<article class="card lrn-art"><div class="bd">
+      <div class="lrn-meta">${les.lvl} · lesson ${i+1} of ${LESSONS.length} · about ${les.min} min</div><h2>${les.t}</h2>
+      <div class="lrn-body">${les.body()}</div>
+      ${les.ex?lrnEx(L,les.ex):""}
+      ${tool?`<div class="lrn-tool"><b>Try it</b><div class="lrn-ins">${tool[0]}</div><div class="lrn-out" id="lrnOut"></div></div>`:""}
+      ${les.go&&les.go.length?`<div class="lrn-go"><b>Use it on the portal</b>${les.go.map(([h,l])=>`<a href="${h}" class="btn">${l} →</a>`).join("")}</div>`:""}
+      ${les.quiz?`<div class="lrn-quiz"><b>Check yourself</b>${les.quiz.map(([q,opts,ok,why],qi)=>`<div class="lrn-q" data-ok="${ok}"><p>${qi+1}. ${q}</p>${opts.map((o,oi)=>`<button data-qo="${oi}">${o}</button>`).join("")}<div class="lrn-why" hidden>${why}</div></div>`).join("")}</div>`:""}
+      <div class="lrn-nav">${prev?`<a href="#/learn/${prev.id}" class="linkbtn">← ${prev.t}</a>`:"<span></span>"}
+        <label class="lrn-dn"><input type="checkbox" id="lrnDn" ${D[les.id]?"checked":""}> Mark as done</label>
+        ${next?`<a href="#/learn/${next.id}" class="btn primary" id="lrnNext">Next: ${next.t} →</a>`:`<a href="#/portfolio" class="btn primary">Build your portfolio →</a>`}</div></div></article>`; }
+  else { main=`<div class="lrn-home">${lvls.map(l=>`<h3>${l}</h3><div class="lrn-cards">${LESSONS.filter(x=>x.lvl===l).map(x=>`<a href="#/learn/${x.id}" class="card lrn-card ${D[x.id]?"done":""}"><div class="bd"><span class="lrn-meta">${x.min} min${D[x.id]?" · ✓ done":""}</span><b>${x.t}</b><span class="muted small">${(x.body().replace(/<[^>]+>/g," ").match(/[^.]+\./)||[""])[0].trim()}</span></div></a>`).join("")}</div>`).join("")}</div>`; }
+  app.innerHTML=`<div class="pagehead"><div><h1>Learn</h1><p class="lead">Short lessons from the basics to building a portfolio, with live examples from today's market, calculators to try and links to where you use each idea on the portal.</p></div>${!id?`<div class="phr"><a class="btn primary" href="#/learn/${(LESSONS.find(x=>!D[x.id])||LESSONS[0]).id}">${nDone?"Continue":"Start learning"} →</a></div>`:""}</div>
+    <div class="lrn">${side}<div class="lrn-main">${main}</div></div>`;
+  if(les&&les.tool){ const T=lrnTool(les.tool), run=()=>{ $("#lrnOut").innerHTML=T[1](); }; document.querySelectorAll(".lrn-ins input").forEach(i=>i.oninput=run); run(); }
+  document.querySelectorAll(".lrn-q button").forEach(b=>b.onclick=()=>{ const q=b.closest(".lrn-q"), ok=+q.dataset.ok; if(q.classList.contains("ans")) return; q.classList.add("ans");
+    q.querySelectorAll("button").forEach((x,i)=>{ if(i===ok) x.classList.add("ok"); else if(x===b) x.classList.add("no"); }); const w=q.querySelector(".lrn-why"); w.hidden=false; w.insertAdjacentHTML("afterbegin",+b.dataset.qo===ok?"<b>Right.</b> ":"<b>Not quite.</b> ");
+    if([...document.querySelectorAll(".lrn-q")].every(x=>x.classList.contains("ans"))&&les&&!lrnDone()[les.id]){ lrnMark(les.id,1); const c=$("#lrnDn"); if(c) c.checked=true; } });
+  if($("#lrnDn")) $("#lrnDn").onchange=e=>{ lrnMark(les.id,e.target.checked); learnPage(id); };
+  if($("#lrnQ")) $("#lrnQ").oninput=e=>{ const q=e.target.value.toLowerCase(); document.querySelectorAll(".lrn-g").forEach(g=>g.hidden=q&&!g.dataset.t.includes(q)); };
+  if(id) window.scrollTo(0,0);
 }
 function annVisit(){              // opening Announcements counts as reading them: the badge clears, this visit still marks what is new
   if(!ANN.data){ S.annOnPage=0; return; } const rd=annRead(); if(!S.annVisitRd||!location.hash.startsWith("#/announcements")||!S.annOnPage) S.annVisitRd=new Set(rd);
