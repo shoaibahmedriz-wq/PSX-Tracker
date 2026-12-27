@@ -9,7 +9,7 @@
   ],
   "period_end": "2026-09-30",
   "period_kind": "year",
-  "read": "2026-12-25",
+  "read": "2026-12-27",
   "src": "PSX report (read again)",
   "unc": {
    "eps": -3.42,
@@ -181,7 +181,7 @@
   ],
   "period_end": "2026-09-30",
   "period_kind": "quarter",
-  "read": "2026-12-25",
+  "read": "2026-12-27",
   "src": "PSX report (read again)",
   "unc": {
    "eps": 43.0,
@@ -206,7 +206,7 @@
   ],
   "period_end": "2026-09-30",
   "period_kind": "quarter",
-  "read": "2026-12-25",
+  "read": "2026-12-27",
   "src": "PSX report (read again)",
   "unc": {
    "eps": -0.03,
@@ -313,12 +313,11 @@
   "con": null,
   "figures": "Cumulative",
   "fills": [
-   "pat",
-   "rev"
+   "pat"
   ],
   "period_end": "2017-06-30",
   "period_kind": "year",
-  "read": "2026-12-25",
+  "read": "2026-12-27",
   "src": "PSX report (read again)",
   "unc": {
    "eps": null,
@@ -354,7 +353,7 @@
   ],
   "period_end": "2026-06-30",
   "period_kind": "year",
-  "read": "2026-12-25",
+  "read": "2026-12-27",
   "src": "PSX report (read again)",
   "unc": {
    "eps": 0.0,
@@ -380,7 +379,7 @@
   ],
   "period_end": null,
   "period_kind": null,
-  "read": "2026-12-25",
+  "read": "2026-12-27",
   "src": "Company website",
   "unc": {
    "eps": null,
@@ -431,7 +430,7 @@
   ],
   "period_end": "2026-06-30",
   "period_kind": "year",
-  "read": "2026-12-25",
+  "read": "2026-12-27",
   "src": "PSX report (read again)",
   "unc": {
    "eps": -0.24,
@@ -456,7 +455,7 @@
   ],
   "period_end": "2026-09-30",
   "period_kind": null,
-  "read": "2026-12-25",
+  "read": "2026-12-27",
   "src": "Company website",
   "unc": {
    "eps": -0.027,
@@ -506,7 +505,7 @@
   ],
   "period_end": "2026-09-30",
   "period_kind": "quarter",
-  "read": "2026-12-25",
+  "read": "2026-12-27",
   "src": "PSX report (read again)",
   "unc": {
    "eps": 0.1,
@@ -568,7 +567,7 @@
   ],
   "period_end": "2076-09-30",
   "period_kind": "quarter",
-  "read": "2026-12-25",
+  "read": "2026-12-27",
   "src": "PSX report (read again)",
   "unc": {
    "eps": 2.73,
@@ -593,7 +592,7 @@
   ],
   "period_end": null,
   "period_kind": null,
-  "read": "2026-12-25",
+  "read": "2026-12-27",
   "src": "Company website",
   "unc": {
    "eps": null,
@@ -654,7 +653,7 @@
   ],
   "period_end": "2026-09-30",
   "period_kind": "quarter",
-  "read": "2026-12-25",
+  "read": "2026-12-27",
   "src": "PSX report (read again)",
   "unc": {
    "eps": 0.31,
@@ -751,7 +750,7 @@
   ],
   "period_end": "2026-09-30",
   "period_kind": "quarter",
-  "read": "2026-12-25",
+  "read": "2026-12-27",
   "src": "Company website",
   "unc": {
    "eps": -0.05,
@@ -787,7 +786,7 @@
   ],
   "period_end": "2026-09-30",
   "period_kind": "nine months",
-  "read": "2026-12-25",
+  "read": "2026-12-27",
   "src": "PSX report (read again)",
   "unc": {
    "eps": -6.88,
@@ -823,7 +822,7 @@
   ],
   "period_end": "2026-09-30",
   "period_kind": "nine months",
-  "read": "2026-12-25",
+  "read": "2026-12-27",
   "src": "Company website",
   "unc": {
    "eps": -6.88,
@@ -848,7 +847,7 @@
   ],
   "period_end": null,
   "period_kind": null,
-  "read": "2026-12-25",
+  "read": "2026-12-27",
   "src": "Company website",
   "unc": {
    "eps": -0.09,
@@ -998,7 +997,7 @@
   ],
   "period_end": "2026-09-30",
   "period_kind": "quarter",
-  "read": "2026-12-25",
+  "read": "2026-12-27",
   "src": "PSX report (read again)",
   "unc": {
    "eps": 0.086,
@@ -1023,8 +1022,8 @@
   ],
   "period_end": "2026-09-30",
   "period_kind": "quarter",
-  "read": "2026-12-25",
-  "src": "PSX report (read again)",
+  "read": "2026-12-27",
+  "src": "Company website",
   "unc": {
    "eps": 1.17,
    "epsLY": 0.81,
@@ -1037,7 +1036,7 @@
    "revLY": null,
    "revYoY": null
   },
-  "url": "https://dps.psx.com.pk/download/document/286009.pdf"
+  "url": "https://www.sindhmodarabaltd.com/images/Quarterly AC Sep. 2026.pdf"
  },
  "SLCL": {
   "basis": "unc",
@@ -1074,7 +1073,7 @@
   ],
   "period_end": "2026-09-30",
   "period_kind": "quarter",
-  "read": "2026-12-25",
+  "read": "2026-12-27",
   "src": "PSX report (read again)",
   "unc": {
    "eps": 1.0,
@@ -1099,7 +1098,7 @@
   ],
   "period_end": "2026-09-30",
   "period_kind": "quarter",
-  "read": "2026-12-25",
+  "read": "2026-12-27",
   "src": "PSX report (read again)",
   "unc": {
    "eps": -1.08,
@@ -1124,7 +1123,7 @@
   ],
   "period_end": null,
   "period_kind": null,
-  "read": "2026-12-25",
+  "read": "2026-12-27",
   "src": "Company website",
   "unc": {
    "eps": -2.22,
@@ -1235,7 +1234,7 @@
   ],
   "period_end": "2018-03-31",
   "period_kind": "quarter",
-  "read": "2026-12-25",
+  "read": "2026-12-27",
   "src": "PSX report (read again)",
   "unc": null,
   "url": "https://dps.psx.com.pk/download/document/113657.pdf"
@@ -1300,7 +1299,7 @@
   ],
   "period_end": "2025-06-30",
   "period_kind": "year",
-  "read": "2026-12-25",
+  "read": "2026-12-27",
   "src": "PSX report (read again)",
   "unc": {
    "eps": -0.02,
@@ -1336,7 +1335,7 @@
   ],
   "period_end": "2026-09-30",
   "period_kind": "quarter",
-  "read": "2026-12-25",
+  "read": "2026-12-27",
   "src": "PSX report (read again)",
   "unc": {
    "eps": -0.27,
@@ -1372,7 +1371,7 @@
   ],
   "period_end": "2025-09-30",
   "period_kind": "quarter",
-  "read": "2026-12-25",
+  "read": "2026-12-27",
   "src": "PSX report (read again)",
   "unc": {
    "eps": 0.08,
