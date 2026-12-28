@@ -74,6 +74,18 @@ def subsidiaries(pages, own_name):
                 order.append(key)
         if len(order) >= 3:
             break                           # the group description is on one or two pages
+    # prose: "... and its wholly owned subsidiary companies namely, A Limited, B (Pvt.) Limited and subsidiary company, C Limited ..."
+    if len(order) < 2:
+        txt = re.sub(r"\s+", " ", " ".join(pages))
+        for m in re.finditer(r"(wholly[- ]owned\s+)?subsidiar(?:y|ies)(?:\s+compan(?:y|ies))?(?:\s*,)?\s*(?:namely|i\.e\.|viz\.?|:|being)\s*,?\s*(.{10,600}?)(?:\(collectively|\bcollectively\b|associated\s+compan|\bassociates?\b|\.\s+[A-Z])", txt, re.I):
+            whole = bool(m.group(1))
+            for nm in re.findall(NAME, m.group(2)):
+                nm = clean_name(re.sub(r"^(and|namely|subsidiary\s+company|its)\s+", "", nm.strip(), flags=re.I))
+                key = re.sub(r"[^a-z]", "", nm.lower())
+                if len(key) < 6 or (own and key.startswith(own)) or key in found:
+                    continue
+                found[key] = {"n": nm, "pct": 100.0 if whole else None}
+                order.append(key)
     return [found[k_] for k_ in order][:30]
 
 
@@ -113,6 +125,62 @@ def segments(pages, group_rev):
                         else:
                             continue
                     return {"segs": [{"n": n_, "rev": v * f} for n_, v in zip(names, parts)], "total": total * f}
+    return None
+
+
+def segments_pos(data, group_rev):
+    """Segment revenue from a text PDF, matching each header word to the number column below it."""
+    try:
+        import pdfplumber
+    except ImportError:
+        return None
+    rx_rev = re.compile(r"^(net|gross)?(sales|revenue|turnover)", re.I)
+    isnum = lambda w: re.fullmatch(r"\(?-?[\d,]{3,}\)?", w["text"]) is not None
+    with pdfplumber.open(__import__("io").BytesIO(data)) as pdf:
+        for page in pdf.pages:
+            txt = page.extract_text() or ""
+            if not SEG_HEAD.search(txt):
+                continue
+            words = page.extract_words(keep_blank_chars=False, use_text_flow=False)
+            rows = {}
+            for w in words:
+                rows.setdefault(round(w["top"] / 3), []).append(w)
+            keys = sorted(rows)
+            for ki, kk in enumerate(keys):
+                ln = sorted(rows[kk], key=lambda w: w["x0"])
+                if not ln or not rx_rev.match(ln[0]["text"]):
+                    continue
+                nums = [w for w in ln if isnum(w)]
+                if len(nums) < 3:
+                    continue
+                vals = [num(w["text"]) for w in nums]
+                cx = [(w["x0"] + w["x1"]) / 2 for w in nums]
+                for n_seg in range(len(vals) - 1, 1, -1):
+                    parts, total = vals[:n_seg], vals[n_seg]
+                    if not total or abs(sum(parts) - total) > max(abs(total) * 0.01, 2):
+                        continue
+                    names = [[] for _ in range(n_seg + 1)]
+                    for kh in reversed(keys[max(0, ki - 14):ki]):
+                        hl = [w for w in rows[kh] if not isnum(w) and not re.fullmatch(r"[\d().,\-–%*]+|Rupees|Rs\.?|'000|‘000|\(Rupees|in|thousand", w["text"], re.I)]
+                        if not hl or hl[0]["x0"] < cx[0] - 120 and len(hl) < 2:
+                            continue
+                        for w in hl:
+                            c = (w["x0"] + w["x1"]) / 2
+                            j = min(range(n_seg + 1), key=lambda i: abs(cx[i] - c))
+                            if abs(cx[j] - c) < 60:
+                                names[j].insert(0, w["text"])
+                    labels = [re.sub(r"[*]+", "", " ".join(n)).strip() for n in names[:n_seg]]
+                    labels = [re.sub(r"\b(Rupees|Un-?audited|Audited|September|June|March|December|\d{4})\b.*", "", l, flags=re.I).strip() for l in labels]
+                    if all(2 <= len(l) <= 45 for l in labels) and len(set(labels)) == n_seg:
+                        f = 1.0
+                        if group_rev:
+                            for f_ in (1, 1e-3, 1e-6, 1e3):
+                                if 0.85 <= total * f_ / group_rev <= 1.6:
+                                    f = f_
+                                    break
+                            else:
+                                continue
+                        return {"segs": [{"n": l, "rev": v * f} for l, v in zip(labels, parts)], "total": total * f}
     return None
 
 
@@ -172,7 +240,7 @@ def main():
                             print(f"--- {sym} p{i+1} [{kw}] ---\n" + t[max(0, j - 300): j + 1500].replace("\n", " | "))
                             break
             subs = subsidiaries(pages, st.get("name"))
-            seg = segments(pages, grev)
+            seg = (None if scanned else segments_pos(data, grev)) or segments(pages, grev)
             out[sym] = {"url": url, "date": h.get("date"), "period_end": h.get("period_end"), "read": dt.date.today().isoformat(),
                         "ocr": scanned, "subs": subs, **(seg or {})}
             print(f"{sym}: {len(subs)} subsidiaries{' (OCR)' if scanned else ''}"
