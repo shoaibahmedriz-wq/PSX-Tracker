@@ -1439,8 +1439,9 @@ def second_read(data: bytes, pages, p, ocr_pages=None):
     for i, t in enumerate(look):
         if HEAD_RE.search(t) and (by_ocr or not _unreadable(t)) and len(NUM_RE.findall(t)) >= 15:
             idx.append(i)
-    if by_ocr and not idx:
-        idx = [i for i, t in enumerate(pages) if _unreadable(t)][:12]
+    if not idx:       # no clear titles (OCR noise): the pages that look most like a profit and loss statement
+        sc = [(len(NUM_RE.findall(t)), i) for i, t in enumerate(look) if re.search(r"before\s+tax", t, re.I) and re.search(r"per\s+share", t, re.I)]
+        idx = [i for n, i in sorted(sc, reverse=True)[:4] if n >= 25]
     idx = idx[:5]
     if not idx:
         return None
