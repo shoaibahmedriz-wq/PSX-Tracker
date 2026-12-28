@@ -5306,10 +5306,10 @@ function pfGoalCards(on){
       <span class="gl-go">Compare →</span></button>`;
   // the best option: most expected return over the safe rate for each unit of risk (Sharpe)
   const sc=k=>{ const o=G[k]; return o&&o.vol>0?(o.ret-(G.rf||0))/o.vol:-9; }, best=Object.keys(PF_PRESETS).reduce((a,k)=>sc(k)>sc(a)?k:a,Object.keys(PF_PRESETS)[0]);
-  const ranked=Object.keys(PF_PRESETS).filter(k=>G[k]).sort((a,b)=>sc(b)-sc(a)), all=!!PFS.goalAll, keys=all?Object.keys(PF_PRESETS):ranked.slice(0,4);
-  const bestNote=ranked.length?`<div class="gl-best"><b>The 4 strongest options right now</b><span>Ranked by expected return over the ${fmt((G.rf||0)*100,1)}% policy rate for each unit of risk. They are close, so pick the one whose risk and style suit you.</span></div>`:"";
+  const ranked=Object.keys(PF_PRESETS).filter(k=>G[k]).sort((a,b)=>sc(b)-sc(a)), all=!!PFS.goalAll, top4=ranked.slice(0,4), shAdd=G.shariah&&!top4.includes("shariah"), keys=all?Object.keys(PF_PRESETS):[...top4,...(shAdd?["shariah"]:[])];
+  const bestNote=ranked.length?`<div class="gl-best"><b>The 4 strongest options right now${shAdd?", plus the Shariah-compliant one":""}</b><span>Ranked by expected return over the ${fmt((G.rf||0)*100,1)}% policy rate for each unit of risk. They are close, so pick the one whose risk and style suit you.${shAdd?" The Shariah option holds KMI-compliant shares only.":""}</span></div>`:"";
   return (all?cmp:bestNote)+keys.map(k=>[k,PF_PRESETS[k]]).map(([k,p])=>{ const o=G[k], rk_=ranked.indexOf(k);
-    return `<button type="button" class="pf-goal gl-${rl[p.s.risk]}" data-pfp="${k}">${!all&&rk_>=0?`<span class="gl-rank">#${rk_+1}</span>`:""}
+    return `<button type="button" class="pf-goal gl-${rl[p.s.risk]}" data-pfp="${k}">${!all&&rk_>=0?`<span class="gl-rank">${k==="shariah"&&shAdd?"Shariah pick":"#"+(rk_+1)}</span>`:""}
       <div class="gl-top"><span class="gl-ic">${p.i}</span><div><b>${p.l}</b><small>${esc(p.tag||"")}</small></div><em class="gl-risk" title="${PF_RISK[p.s.risk].l} risk">${PF_RISK[p.s.risk].l} risk</em></div>
       ${o?(()=>{ const A=(PFS.quick&&PFS.quick.amount)||1e6, rfp=fmt(G.rf*100,1), n=o.P.holdings.length, by=pfRows();
         const t=(inner,tip,cls="")=>`<span class="pf-tw gl-tw ${cls}" tabindex="0">${inner}<span class="pf-tip" role="tooltip">${tip}</span></span>`;
@@ -5330,7 +5330,7 @@ function pfGoalCards(on){
       <p class="gl-x"><b>What to expect:</b> ${p.x}</p>
       <div class="gl-ft">${t(`<span class="gl-picks">${o.top.map(esc).join(" · ")}${n>3?` +${n-3}`:""}</span>`,`<b>${n} shares picked today</b><br>${allP}${o.cash>0.005?` · cash ${pfPct(o.cash,0)}`:""}<br>Press Build to see why each is in, how much to buy, and to change them.`,"gl-twp")}<span class="gl-go">Build →</span></div>`; })()
       :`<p class="gl-x">${p.d}</p><p class="gl-x"><b>What to expect:</b> ${p.x}</p><div class="gl-ft"><span>No shares fit right now</span><span class="gl-go">Open →</span></div>`}
-    </button>`; }).join("")+`<div class="gl-more"><button type="button" class="btn" id="pfGoalAll">${all?"Show the 4 strongest only":`See all ${Object.keys(PF_PRESETS).length} options and compare risk levels`}</button></div><p class="gl-note">Expected figures are estimates from each portfolio's beta and the SBP policy rate. "Last 12 months" is how today's picks did over the past year, with dividends: hindsight, not a forecast. Likely range covers about two years in three.</p>`;
+    </button>`; }).join("")+`<div class="gl-more"><button type="button" class="btn" id="pfGoalAll">${all?"Show the strongest options only":`See all ${Object.keys(PF_PRESETS).length} options and compare risk levels`}</button></div><p class="gl-note">Expected figures are estimates from each portfolio's beta and the SBP policy rate. "Last 12 months" is how today's picks did over the past year, with dividends: hindsight, not a forecast. Likely range covers about two years in three.</p>`;
 }
 function pfPresetsHTML(){
   const cur=(PFS.set||{}).preset;
