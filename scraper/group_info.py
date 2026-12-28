@@ -197,6 +197,24 @@ def segments_pos(data, group_rev):
     return None
 
 
+
+BAD_SUB = re.compile(r"\b(is a subsidiary|subsidiary of|as of|as at|holding company|parent company|status and nature|relationship|transactions|companies act|companies ordinance|incorporated in|acquired|reporting date|consortium|only investment|modaraba\b(?! limited)|is the|related)\b", re.I)
+
+
+def tidy_subs(subs):
+    out, seen = [], set()
+    for x in subs or []:
+        n = re.sub(r"^.*?(?:\.\s+|\)\s+(?=[A-Z][a-z]))(?=[A-Z][A-Za-z]+\s)", "", x["n"]) if re.search(r"\.\s+[A-Z]", x["n"]) else x["n"]
+        n = re.sub(r"^.*\),\s*", "", n).strip()
+        if BAD_SUB.search(n) or re.search(r"\d{4}|\b\d+\.\d", n) or len(n) < 8 or n[:1].islower():
+            continue
+        k = re.sub(r"\(?p(?:vt|rivate)\.?\)?|limited|ltd|[^a-z]", "", n.lower())
+        if k in seen or len(k) < 4:
+            continue
+        seen.add(k)
+        out.append({"n": n, "pct": x.get("pct")})
+    return out
+
 def latest_group_doc(st):
     best = None
     for u, h in (st.get("history") or {}).items():
@@ -255,7 +273,7 @@ def main():
             subs = subsidiaries(pages, st.get("name"))
             seg = (None if scanned else segments_pos(data, grev)) or segments(pages, grev)
             out[sym] = {"url": url, "date": h.get("date"), "period_end": h.get("period_end"), "read": dt.date.today().isoformat(),
-                        "ocr": scanned, "subs": subs, **(seg or {})}
+                        "ocr": scanned, "subs": tidy_subs(subs), **(seg or {})}
             print(f"{sym}: {len(subs)} subsidiaries{' (OCR)' if scanned else ''}"
                   f"{'; segments ' + ', '.join(s['n'] for s in seg['segs']) if seg else ''}"
                   f"{'; e.g. ' + '; '.join(s['n'] + ' ' + str(s['pct']) + '%' for s in subs[:3]) if subs else ''}")
