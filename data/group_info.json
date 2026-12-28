@@ -1,0 +1,128 @@
+{
+ "EFERT": {
+  "url": "https://dps.psx.com.pk/download/document/288018.pdf",
+  "date": "2026-10-30",
+  "period_end": "2026-09-30",
+  "read": "2026-12-28",
+  "ocr": true,
+  "subs": []
+ },
+ "ENGROH": {
+  "url": "https://dps.psx.com.pk/download/document/288033.pdf",
+  "date": "2026-10-30",
+  "period_end": "2026-09-30",
+  "read": "2026-12-28",
+  "ocr": false,
+  "subs": []
+ },
+ "FFC": {
+  "url": "https://dps.psx.com.pk/download/document/287804.pdf",
+  "date": "2026-10-30",
+  "period_end": "2026-09-30",
+  "read": "2026-12-28",
+  "ocr": false,
+  "subs": []
+ },
+ "HUBC": {
+  "url": "https://dps.psx.com.pk/download/document/287398.pdf",
+  "date": "2026-10-28",
+  "period_end": "2026-09-30",
+  "read": "2026-12-28",
+  "ocr": true,
+  "subs": [
+   {
+    "n": "Laraib Energy Limited",
+    "pct": 74.95
+   },
+   {
+    "n": "Hub Power Services Limited",
+    "pct": 100.0
+   },
+   {
+    "n": "Hub Power Holdings Limited",
+    "pct": 100.0
+   },
+   {
+    "n": "Narowal Energy Limited",
+    "pct": 100.0
+   },
+   {
+    "n": "Thar Energy Limited",
+    "pct": 60.0
+   },
+   {
+    "n": "Ark Metals (Private) Limited",
+    "pct": 60.0
+   },
+   {
+    "n": "Hubco Green (Private) Limited",
+    "pct": 100.0
+   }
+  ]
+ },
+ "LUCK": {
+  "url": "https://dps.psx.com.pk/download/document/288146.pdf",
+  "date": "2026-10-30",
+  "period_end": "2026-09-30",
+  "read": "2026-12-28",
+  "ocr": false,
+  "subs": []
+ },
+ "MEBL": {
+  "url": "https://dps.psx.com.pk/download/document/287198.pdf",
+  "date": "2026-10-28",
+  "period_end": "2026-09-30",
+  "read": "2026-12-28",
+  "ocr": false,
+  "subs": []
+ },
+ "MLCF": {
+  "url": "https://dps.psx.com.pk/download/document/287851.pdf",
+  "date": "2026-10-30",
+  "period_end": "2026-09-30",
+  "read": "2026-12-28",
+  "ocr": false,
+  "subs": []
+ },
+ "PSO": {
+  "url": "https://dps.psx.com.pk/download/document/287807.pdf",
+  "date": "2026-10-30",
+  "period_end": "2026-09-30",
+  "read": "2026-12-28",
+  "ocr": false,
+  "subs": []
+ },
+ "SYS": {
+  "url": "https://dps.psx.com.pk/download/document/287062.pdf",
+  "date": "2026-10-27",
+  "period_end": "2026-09-30",
+  "read": "2026-12-28",
+  "ocr": false,
+  "subs": [
+   {
+    "n": "SUS-JV (Private) Limited",
+    "pct": 94.99
+   },
+   {
+    "n": "Systems Holdings (Private) Limited",
+    "pct": 100.0
+   },
+   {
+    "n": "Systems Australia (formerly TechVista Systems Pty Ltd",
+    "pct": 100.0
+   },
+   {
+    "n": "Systems Arabia for Information Technology LLC",
+    "pct": 100.0
+   },
+   {
+    "n": "National Data Consultant (Private) Limited",
+    "pct": 100.0
+   },
+   {
+    "n": "Systems Africa for Information Technologies Pty. Ltd",
+    "pct": 100.0
+   }
+  ]
+ }
+}
