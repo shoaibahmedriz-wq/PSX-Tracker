@@ -4046,7 +4046,7 @@ function moreMenu(){
   document.body.appendChild(m);
   const r=$("#moreBtn").getBoundingClientRect(); m.style.top=(r.bottom+6)+"px"; m.style.left=Math.max(8,Math.min(innerWidth-250,r.right-240))+"px";
   m.onclick=e=>{ const b=e.target.closest("[data-a],[data-post]"); if(!b) return; m.remove();
-    if(b.dataset.a==="theme") themePicker();
+    if(b.dataset.a==="theme") setTimeout(themePicker,0);   // after this click has finished, or the picker's own outside-click check closes it at once
     if(b.dataset.a==="health"){ hlLoad().then(openHealth); }
     if(b.dataset.a==="lock"){ const x=$("#lockBtn")||$("#unlockBtn"); if(x) x.click(); } };
   setTimeout(()=>document.addEventListener("click",function h(e){ if(!e.target.closest("#moreMenu,#moreBtn")){ m.remove(); document.removeEventListener("click",h); } }),0);
