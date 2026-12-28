@@ -5016,6 +5016,10 @@ function pfCap(H,set){                      // normalise, then hold each share u
   return H;
 }
 const pfRows=()=>Object.fromEntries(((S.data&&(S.data.all||S.data.companies))||[]).map(r=>[r.sym,r]));
+function pfMktMean(){                       // the KSE-100's average return a year over the same last year of daily data
+  const all=(S.data&&S.data.all)||[]; let best=null; for(const r of all){ const st=r.st; if(st&&st.n>=60&&(!best||st.n>best.n)) best=st; }
+  return best?best.mM*250:null;
+}
 function pfFinish(P, autoCash){           // risk, return, cash and share counts for a set of weights
   const set=P.set, R=PF_RISK[set.risk], by=pfRows(), rf=set.rf/100, erp=set.erp/100;
   const H=P.holdings.filter(h=>by[h.sym]&&h.w>0); const tw=H.reduce((a,h)=>a+h.w,0)||1; H.forEach(h=>h.w/=tw);
@@ -5023,13 +5027,19 @@ function pfFinish(P, autoCash){           // risk, return, cash and share counts
   const idio=H.reduce((a,h)=>{ const r=by[h.sym], s=pfVol(r), b=pfBeta(r); return a+h.w*h.w*Math.max(0.0025,s*s-b*b*PF_MKT_VOL*PF_MKT_VOL); },0);
   const sv=Math.sqrt(beta*beta*PF_MKT_VOL*PF_MKT_VOL+idio);
   let eq=P.eq; if(autoCash||eq==null) eq=sv>R.vol?pfClamp(R.vol/sv,0.3,1):1;
-  const er=H.reduce((a,h)=>a+h.w*(rf+pfBeta(by[h.sym])*erp),0), yl=H.reduce((a,h)=>a+h.w*(((by[h.sym]||{}).div||{}).yield||0),0);
+  // expected return from the shares' own record: each share's average return over the last year, taken halfway towards
+  // the KSE-100's (one year of history is noisy), plus its dividends; cash earns the safe rate
+  const mk=pfMktMean(), mu=r=>{ const st=r&&r.st, d=((r||{}).div||{}).yield||0;
+    const h=st&&st.n>=60?st.mS*250:(r&&r.ret1y!=null&&isFinite(r.ret1y)?r.ret1y:null);
+    return h==null||mk==null?{v:rf+pfBeta(r)*erp,h:null}:{v:0.5*h+0.5*mk+d,h}; };
+  const mus=H.map(h=>mu(by[h.sym])), er=H.reduce((a,h,i)=>a+h.w*mus[i].v,0), yl=H.reduce((a,h)=>a+h.w*(((by[h.sym]||{}).div||{}).yield||0),0);
+  const hw=H.reduce((a,h,i)=>a+(mus[i].h!=null?h.w:0),0), hR=hw?H.reduce((a,h,i)=>a+(mus[i].h!=null?h.w*mus[i].h:0),0)/hw:null;
   const pe=(()=>{ const ok=H.filter(h=>by[h.sym].pe>0); const w=ok.reduce((a,h)=>a+h.w,0); return w? w/ok.reduce((a,h)=>a+h.w/by[h.sym].pe,0):null; })();
   const dd=H.reduce((a,h)=>a+h.w*(by[h.sym].maxDD??-0.5),0);
   const amt=set.amount;
   H.forEach(h=>{ const r=by[h.sym]; h.rs=amt*eq*h.w; h.shares=Math.floor(h.rs/r.price); h.cost=h.shares*r.price; });
   const invested=H.reduce((a,h)=>a+h.cost,0);
-  const M={beta:beta*eq, vol:sv*eq, ret:eq*er+(1-eq)*rf, yield:yl*eq, pe, dd:dd*eq, cash:amt-invested, eq, sectors:{}};
+  const M={hR, mR:mk, beta:beta*eq, vol:sv*eq, ret:eq*er+(1-eq)*rf, yield:yl*eq, pe, dd:dd*eq, cash:amt-invested, eq, sectors:{}};
   H.forEach(h=>{ const s=by[h.sym].sector||"Other"; M.sectors[s]=(M.sectors[s]||0)+h.w*eq; });
   M.bad=M.ret-1.65*M.vol;                  // a 1-in-20 bad year
   return {...P, holdings:H, eq, M};
@@ -5100,7 +5110,7 @@ function pfFormHTML(set){
       ${f("Least traded a day",pfRange("pfMinV",set.minVal,0,100,1," m"),"Rs million a day, so you can buy and sell easily")}</div>`)}
     <details class="pf-det pf-adv"><summary>Assumptions (advanced)</summary><div class="pf-g2">
       ${f("Safe rate (% a year)",`<input type="number" id="pfRf" value="${set.rf}" min="0" max="40" step="0.25">`,PFS.rfUser?`your own rate · <a href="#" id="pfRfReset">use the ${pfRateTxt()}</a>`:pfRateTxt())}
-      ${f("Extra return for share risk (%)",`<input type="number" id="pfErp" value="${set.erp}" min="0" max="20" step="0.5">`,"equity risk premium, used for expected return")}
+      <input type="hidden" id="pfErp" value="${set.erp}">
       ${f("Portfolio name",`<input id="pfName" value="${esc(set.name)}" maxlength="40">`)}</div></details>
     <div class="pf-acts pf-build"><button class="btn primary big" id="pfGo">Build my portfolio →</button><button type="button" class="linkbtn" id="pfReset">Start over</button></div></div></form>`;
 }
@@ -5169,7 +5179,7 @@ function pfTips(P,o={}){                    // plain-words meaning of each box, 
   const M=P.M, set=P.set, mo=set.horizon||12, T=pfOver(M,mo), A=set.amount, by=pfRows();
   const dd=P.holdings.length?P.holdings.reduce((a,h)=>a+h.w*((by[h.sym]||{}).maxDD??0),0):null;
   return {
-    ret:`<b>What it could earn in a normal year</b>, before costs and tax. Worked out as the safe rate (${PFS.rfUser&&!o.quick?"your own":"the SBP policy rate"}, ${fmt(set.rf,1)}%) + beta ${fmt(M.beta/Math.max(M.eq,0.01),2)} × the extra return shares pay for their risk (${fmt(set.erp,1)}%), with any cash earning the safe rate. It is an average: real years come in higher or lower.${!o.picks&&!o.noTarget&&set.target!=null?` Red means it is below your ${fmt(set.target,0)}% target; green means it meets it.`:""}`,
+    ret:`<b>What it could earn in a normal year</b>, before costs and tax. Built from the shares' own record over the last year${M.hR!=null?`: they averaged ${pfPct(M.hR)} a year in price, the KSE-100 ${pfPct(M.mR)}`:""}. One year is noisy, so each share is taken halfway between its own average and the market's, then its dividends are added (${pfPct(M.yield/Math.max(M.eq,0.01))}). Cash earns the ${PFS.rfUser&&!o.quick?"rate you set":"SBP policy rate"} (${fmt(set.rf,1)}%). It is an average: real years come in higher or lower.${!o.picks&&!o.noTarget&&set.target!=null?` Red means it is below your ${fmt(set.target,0)}% target; green means it meets it.`:""}`,
     over:`<b>The expected return over your ${mo}-month tenure</b>, compounded: about ${pfRs(T.r*A)} on ${pfRs(A)}. The <b>likely</b> range (${pfPct(T.lo,0)} to ${pfPct(T.hi,0)}) is where the result should land about two times in three.`,
     vol:`<b>How much the value usually swings in a year</b> (volatility). ${pfPct(M.vol)} means in a typical year the value can end about ${pfPct(M.vol,0)} above or below the expected return. Based on each share's last year of daily price moves and how it moves with the KSE-100; holding more, different shares lowers it.${!o.picks?` Green means it is within your ${PF_RISK[set.risk].l.toLowerCase()}-risk limit of ${fmt(PF_RISK[set.risk].vol*100,0)}%.`:""}`,
     bad:o.quick?`<b>A poor result that should come about once in 20 times</b> over your ${mo}-month tenure: expected return minus 1.65 × the risk for that period. On ${pfRs(A)} that is about ${pfRs(Math.abs(T.bad)*A)} ${T.bad<0?"lost":"gained"}. It is not the worst case: in a crash it can be worse${dd!=null&&dd<0?` (these shares' biggest falls in the past averaged ${pfPct(dd,0)})`:""}.`
@@ -5246,7 +5256,7 @@ function picksPage(){
         ${K.holdings.length?`<button class="linkbtn" id="pkClear">Clear all</button>`:""}</div></div></div>
     ${P?`<div class="card pf-res"><div class="hd"><span>${esc(K.name)} <small>${P.holdings.length} shares · ${pfRs(K.amount)}</small></span><span style="margin-left:auto"><button class="btn primary" id="pkSave">Save</button></span></div>
       <div class="bd">${pfHeadline(P)}${pfMetricsHTML(P,{picks:true})}${pfTableHTML(P,true)}
-      <p class="note">Estimates, not advice. Safe rate = ${pfRateTxt()}. Expected return = safe rate + beta × extra return for share risk (${fmt(set.rf,1)}% + β × ${fmt(set.erp,1)}%). Risk uses each share's last year of daily price moves and its beta to the KSE-100. Type a weight to change it; the rest stay in proportion.</p></div></div>`
+      <p class="note">Estimates, not advice. Safe rate = ${pfRateTxt()}. Expected return = each share's average return over the last year, halfway towards the KSE-100's, plus dividends; cash at the safe rate. Risk uses each share's last year of daily price moves and its beta to the KSE-100. Type a weight to change it; the rest stay in proportion.</p></div></div>`
     :`<div class="card"><div class="bd muted">Add two or more companies above to see the portfolio's return and risk.</div></div>`}`;
   pfModeWire(); pfWidgetsWire();
   const save=()=>{ K.name=($("#pkName").value||"My picks").trim().slice(0,40); K.amount=pfClamp(pfAmtVal("pkAmt"),10000,1e10); K.horizon=pfClamp(Math.round(parseFloat($("#pkMo").value)||12),1,120); };
@@ -5315,7 +5325,7 @@ function pfGoalCards(on){
         const t=(inner,tip,cls="")=>`<span class="pf-tw gl-tw ${cls}" tabindex="0">${inner}<span class="pf-tip" role="tooltip">${tip}</span></span>`;
         const allP=[...o.P.holdings].sort((a,b)=>b.w-a.w).map(h=>`${esc(h.sym)} ${pfPct(h.w*o.P.eq,0)}`).join(" · ");
         return `${t(`<div class="gl-big"><b>${o.ret>=0?"+":"−"}${fmt(Math.abs(o.ret)*100,1)}%</b><span>expected<br>a year</span><em class="pf-i">i</em></div>`,
-          `<b>Expected return a year: ${pfPct(o.ret)}</b><br>What this mix should earn in an average year for the market risk it takes, before costs and tax. Worked out as the SBP policy rate ${rfp}% + beta ${fmt(o.beta/Math.max(1-o.cash,0.01),2)} × 7% extra return for share risk${o.cash>0.005?`, with ${pfPct(o.cash,0)} kept in cash at ${rfp}%`:""}. On Rs ${pfWords(A)} that is about ${pfRs(o.ret*A)} a year. Real years land above or below this.`,"gl-twb")}
+          `<b>Expected return a year: ${pfPct(o.ret)}</b><br>What this mix could earn in an average year, before costs and tax, judged from its shares' own record${o.P.M.hR!=null?`: over the last year they averaged ${pfPct(o.P.M.hR)} in price, the KSE-100 ${pfPct(o.P.M.mR)}`:""}. One year is noisy, so each share is taken halfway between its own average and the market's, plus dividends${o.cash>0.005?`; ${pfPct(o.cash,0)} kept in cash earns ${rfp}%`:""}. On Rs ${pfWords(A)} that is about ${pfRs(o.ret*A)} a year. Real years land above or below this.`,"gl-twb")}
       ${t(`${pfRangeBar(o)}`,`<b>What a year could look like</b><br><b>Solid bar</b>: the likely range, ${pfPct(o.lo,0)} to ${pfPct(o.hi,0)}, where about 2 years in 3 should land (expected ± one year's risk).<br><b>Red stripes</b>: down to ${pfPct(o.bad,0)}, a bad year that comes about once in 20.<br><b>Dark mark</b>: the expected ${pfPct(o.ret,1)}. <b>Thin line</b>: zero. Every card uses the same scale, so you can compare them.`,"gl-twr")}
       <div class="gl-m">
         ${t(`<span>Last 12 months <em class="pf-i">i</em></span><b class="${o.hist!=null?(o.hist>=0?"pu":"pd"):""}">${o.hist!=null?pfPct(o.hist,0):"–"}</b>${mk!=null?`<i>KSE-100 ${pfPct(mk,0)}</i>`:""}`,
@@ -5362,7 +5372,7 @@ function portfolioPage(){
       <div class="bd">${P.holdings.length?pfHeadline(P)+pfMetricsHTML(P)+pfTableHTML(P,PFS.edit):`<div class="pf-note warn">No shares fit all these rules. Loosen them: allow more sectors, lower the daily trading minimum, choose from all shares or pick a higher risk level.</div>`}
         ${PFS.edit?`<div class="pf-add"><input id="pfAddSym" list="pfSyms" placeholder="Add a share: type its symbol"><datalist id="pfSyms">${((S.data.all||[]).filter(r=>r.price>0)).map(r=>`<option value="${esc(r.sym)}">${esc(r.name||"")}</option>`).join("")}</datalist><button class="btn" id="pfAdd">Add</button>
           <label class="pf-chk small"><input type="checkbox" id="pfAutoCash" ${PFS.autoCash!==false?"checked":""}> keep cash to stay within the risk limit</label></div>`:""}
-        <p class="note">Estimates, not advice. Safe rate = ${pfRateTxt()}. Expected return = safe rate + beta × extra return for share risk (${fmt(P.set.rf,1)}% + β × ${fmt(P.set.erp,1)}%). Risk uses each share's last year of daily price moves and its beta to the KSE-100. Share counts are rounded down at today's prices; the remainder stays as cash.</p></div></div>`:""}`}`;
+        <p class="note">Estimates, not advice. Safe rate = ${pfRateTxt()}. Expected return = each share's average return over the last year, halfway towards the KSE-100's, plus dividends; cash at the safe rate. Risk uses each share's last year of daily price moves and its beta to the KSE-100. Share counts are rounded down at today's prices; the remainder stays as cash.</p></div></div>`:""}`}`;
   pfModeWire(); pfWidgetsWire();
   if($("#pfGoalAll")) $("#pfGoalAll").onclick=()=>{ PFS.goalAll=!PFS.goalAll; portfolioPage(); };
   document.querySelectorAll("[data-pfp]").forEach(b=>b.onclick=e=>{ if(e&&e.target.closest&&e.target.closest(".pf-tip")) return; if(e&&e.target.closest&&e.target.closest(".gl-tw")&&matchMedia("(hover: none)").matches) return; pfApplyPreset(b.dataset.pfp); portfolioPage(); if(!PFS.built.holdings.length) toast("No shares fit this preset right now"); setTimeout(()=>{ const r=$(".pf-pred")||$(".pf-res"); if(r) r.scrollIntoView({behavior:"smooth",block:"start"}); },60); });
