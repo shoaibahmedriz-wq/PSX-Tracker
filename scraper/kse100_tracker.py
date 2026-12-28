@@ -2822,7 +2822,7 @@ def process_company(http, c, st, full=False, index_eod=None):
         import dividends
         if h.get("div_v", 0) < dividends.VERSION and h.get("attempts", 1) < 16:   # dividend reader improved: read again
             return True
-        if h.get("type") == "report" and h.get("stm_v", 1) < STM_VERSION and h.get("attempts", 1) < 14 and _stm_gap(h):
+        if h.get("type") == "report" and h.get("stm_v", 1) < STM_VERSION and h.get(f"tries_v{STM_VERSION}", 0) < 3 and _stm_gap(h):
             return True                                # statement reader improved (group figures): read again
         if h.get("attempts", 1) >= 3:
             return False
@@ -2833,6 +2833,8 @@ def process_company(http, c, st, full=False, index_eod=None):
     def record_retry(doc, parsed, kind):
         prev = hist.get(doc["url"], {})
         parsed["attempts"] = prev.get("attempts", 0) + 1
+        tk = f"tries_v{STM_VERSION}"                   # reads with this reader version: an improved reader gets fresh tries
+        parsed[tk] = prev.get(tk, 0) + 1
         record(doc, parsed, kind)
 
     if pdf_ok and latest_rep and needs(latest_rep):
