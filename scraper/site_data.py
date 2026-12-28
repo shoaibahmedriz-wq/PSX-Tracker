@@ -748,13 +748,14 @@ def _lines_for(p, cp):
             keys = [it for it in ("PAT", "PBT", "Revenue") if items.get(it) and raw[rb].get(it)]
             if not keys or ("PAT" in items and "PAT" not in keys):
                 continue
+            keys = keys[:1]          # profit after tax decides (other lines may have been repaired against PSX)
             for f in (1, 1e-3, 1e-6, 1e3, 1e-9):
                 for sw in (False, True):
                     def agrees(it):
                         c, r = items[it], raw[rb][it]
                         a = (r.get("cur_cum"), r.get("cur_q")) if sw else (r.get("cur_q"), r.get("cur_cum"))
                         pairs = [(x, y) for x, y in zip(a, (c.get("cur_q"), c.get("cur_cum"))) if x is not None and y is not None]
-                        return bool(pairs) and all(abs(x * f - y) <= max(abs(y) * 0.0005, 0.01) for x, y in pairs)
+                        return bool(pairs) and all(abs(x * f - y) <= max(abs(y) * 0.002, 0.01) for x, y in pairs)
                     if not all(agrees(it) for it in keys):
                         continue
                     # the printed lines must hold the same profit: guards against lines kept from the other statement
