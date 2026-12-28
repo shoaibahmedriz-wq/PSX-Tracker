@@ -1,0 +1,56 @@
+name: Group subsidiaries and segments (from companies' reports)
+
+# Reads each group's latest report on PSX for its subsidiaries (with holdings) and revenue by business segment.
+# Writes data/group_info.json and rebuilds the site data.
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Only these symbols, comma separated (blank = every group with a new report)"
+        required: false
+  schedule:
+    - cron: "10 22 * * 2"        # every Wednesday 03:10 Karachi
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: kse100-group
+  cancel-in-progress: false
+
+jobs:
+  group:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+      - uses: actions/checkout@v5
+        with:
+          ref: store
+          path: store
+          fetch-depth: 1
+          sparse-checkout: |
+            data/state.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr >/dev/null
+      - name: Read group reports
+        env:
+          GROUP_MINUTES: "120"
+        run: python scraper/group_info.py store/data/state.json "${{ github.event.inputs.only }}"
+      - name: Save and rebuild
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rm -rf store
+          git add data/group_info.json
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git -c user.name="kse100-bot" -c user.email="kse100-bot@users.noreply.github.com" commit -qm "Group subsidiaries and segments from companies' reports"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
+          gh workflow run update.yml --ref main || true
