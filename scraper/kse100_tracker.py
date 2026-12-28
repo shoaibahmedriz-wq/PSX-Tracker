@@ -1380,9 +1380,10 @@ def parse_report_pdf(data: bytes):
     p = parse_financial_text(text)
     head, pts = review_points(text)
     p["source"] = "report"
-    scanned = sum(1 for t in pages if _unreadable(t))
+    scanned = sum(1 for t in pages if len(t.strip()) < 200)          # pages with no text at all
+    garbled = sum(1 for t in pages if _unreadable(t))
     own = (p.get("statements") or {}).get("Unconsolidated") or {}
-    if _n_items(p) < 3 or not pts or len(p.get("statements") or {}) < 2 and scanned >= 2 or ("PAT" not in own and scanned >= 1):
+    if _n_items(p) < 3 or not pts or len(p.get("statements") or {}) < 2 and scanned >= 2 or ("PAT" not in own and garbled >= 1):
         # scanned report, or scanned statement pages inside a text report (often the group accounts): OCR them
         ocr_pages = ocr_report_pages(data, pages)
         if ocr_pages:
