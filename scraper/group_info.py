@@ -163,6 +163,14 @@ def main():
                 doc.close()
             cons = ((h.get("statements") or {}).get("Consolidated") or {}).get("Revenue") or {}
             grev = cons.get("cur_cum") or cons.get("cur_q")
+            if os.environ.get("GROUP_DEBUG"):
+                for i, t in enumerate(pages):
+                    lo = t.lower()
+                    for kw in ("subsidiar", "segment"):
+                        j = lo.find(kw)
+                        if j >= 0:
+                            print(f"--- {sym} p{i+1} [{kw}] ---\n" + t[max(0, j - 300): j + 1500].replace("\n", " | "))
+                            break
             subs = subsidiaries(pages, st.get("name"))
             seg = segments(pages, grev)
             out[sym] = {"url": url, "date": h.get("date"), "period_end": h.get("period_end"), "read": dt.date.today().isoformat(),
