@@ -4,6 +4,7 @@ headings the reader sees and the lines after each, plus what the reader picked. 
   python scraper/stmt_debug.py STATE_JSON SYM1,SYM2,...
 """
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -15,6 +16,8 @@ import kse100_tracker as k  # noqa: E402
 def latest_report(st):
     best = None
     for u, h in (st.get("history") or {}).items():
+        if h.get("type") != "report":
+            continue
         if best is None or (h.get("date") or "") > (best[1].get("date") or ""):
             best = (u, h)
     return best
@@ -40,7 +43,7 @@ def main():
         scanned = sum(1 for t in pages if len(t.strip()) < 200)
         text = "\n".join(pages)
         print(f"  pages {len(pages)} scanned {scanned} chars {len(text)} unit {k.detect_unit_factor(text)} period {k.detect_period(text)}")
-        n = 0
+        n = 0 if os.environ.get("SHOW_HEADINGS") else 99
         for i, t in enumerate(pages):
             for m in k.HEAD_RE.finditer(t):
                 n += 1
@@ -50,7 +53,7 @@ def main():
                 after = t[m.end(): m.end() + 2600].splitlines()
                 for ln in [x for x in after if x.strip()][:34]:
                     print("     |", ln[:150])
-        if n == 0:
+        if n == 0 and os.environ.get("SHOW_HEADINGS"):
             hits = [i + 1 for i, t in enumerate(pages) if re.search(r"profit|loss", t, re.I)]
             print("  no statement heading; pages mentioning profit/loss:", hits[:30])
             for i in hits[:40]:
@@ -60,8 +63,12 @@ def main():
                     for ln in [x for x in t.splitlines() if x.strip()][:40]:
                         print("     |", ln[:150])
                     break
-        p = k.parse_financial_text(text)
+        p = k.parse_report_pdf(data)
         print("  reader picked:", {b: sorted(v.keys()) for b, v in (p.get("statements") or {}).items()}, p.get("status"))
+        for b, v in (p.get("statements") or {}).items():
+            print(f"   {b}: PAT {v.get('PAT')} | Revenue {v.get('Revenue')}")
+            for l in (p.get("lines") or {}).get(b, [])[:40]:
+                print(f"      {l['label'][:60]:60} {l.get('cur_q')} {l.get('prev_q')} {l.get('cur_cum')}")
 
 
 if __name__ == "__main__":

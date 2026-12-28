@@ -691,7 +691,7 @@ def refine_statement_pages(data: bytes, pages, limit=12):
                         t2 = pg.extract_text(x_tolerance=3, y_tolerance=3) or ""
                         if len(SPLIT_SIGN_RE.findall(t2)) < len(SPLIT_SIGN_RE.findall(t)) and len(NUM_RE.findall(t2)) * 1.3 >= len(NUM_RE.findall(t)) * 0.8:
                             t = t2
-                    if len(ANY_STMT_RE.findall(t)) >= 2 and _two_up(pg):
+                    if len(ANY_STMT_RE.findall(t)) >= 2 and (_two_up(pg) or pg.width > pg.height * 1.15):
                         W = _content_width(pg)
                         x0, top, _, bot = pg.bbox
                         halves = [pg.crop((x0, top, W / 2, bot), strict=False), pg.crop((W / 2, top, W, bot), strict=False)]
@@ -969,6 +969,8 @@ def best_statements(text, global_unit, doc_layout="cum_only"):
         pre = m.group("pre")
         if re.search(r"other\s+comprehensive|changes\s+in\s+equity|cash\s+flow", pre + m.group(0), re.I):
             continue
+        if re.search(r"\b(in|to|through|from|of|on|the|its|recogni[sz]ed|charged|credited|routed)\s*$", pre, re.I):
+            continue                                   # "... recognised in the statement of profit or loss": a sentence, not a title
         if UNCONS_WORD.search(pre):
             basis = "Unconsolidated"
         elif CONS_WORD.search(pre):
@@ -987,11 +989,13 @@ def best_statements(text, global_unit, doc_layout="cum_only"):
                 lc = max((x.end() for x in CONS_WORD.finditer(back)), default=-1)
                 basis = "Consolidated" if whole_cons and lc > lu and lc >= 0 else "Unconsolidated"
         nxt = ANY_STMT_RE.search(text, m.end() + 1)
+        while nxt and nxt.start() - m.end() < 500:     # a second title beside this one (two statements on one spread)
+            nxt = ANY_STMT_RE.search(text, nxt.end() + 1)
         end = min(m.start() + 7000, nxt.start() if nxt else len(text))
         chunk = text[m.start(): end]
         unit = detect_unit_factor(chunk[:1500]) or global_unit
         stm, layout = parse_statement(chunk, unit, doc_layout)
-        score = len(stm) - 1 + (2 if "PAT" in stm else 0) + (1 if "Revenue" in stm else 0)
+        score = len(stm) - 1 + (2 if "PAT" in stm else 0) + (1 if "Revenue" in stm else 0) + (2 if "EPS" in stm else 0)
         if score >= 6 and "PAT" in stm:
             cands.append((m.start(), stm, layout, unit is not None, score))
         if score >= best.get(basis, (0,))[0] and score > 0:
@@ -1336,10 +1340,24 @@ def _stm_gap(h):
     if h.get("stm_v", 1) < 7:
         return True
     u = (h.get("statements") or {}).get("Unconsolidated") or {}
-    return not u or "PBT" not in u
+    if not u or "PBT" not in u:
+        return True
+    if h.get("stm_v", 1) < 9:              # v9: statement titles inside sentences skipped, spreads, unreadable text by OCR
+        L = h.get("lines") or {}
+        pat = (u.get("PAT") or {})
+        if not L.get("Unconsolidated") or "EPS" not in u:
+            return True
+        if (h.get("statements") or {}).get("Consolidated") and not L.get("Consolidated"):
+            return True
+        tgt = pat.get("cur_q") if pat.get("cur_q") is not None else pat.get("cur_cum")
+        if tgt is not None and not any(tgt in (l.get("cur_q"), l.get("cur_cum")) for l in L.get("Unconsolidated") or []):
+            return True
+        if L.get("Consolidated") and L.get("Consolidated") == L.get("Unconsolidated"):
+            return True
+    return False
 
 
-STM_VERSION = 8    # 8: two-page spreads split at their true width; 7: 7: every statement line kept under the company's own wording; 6: 6: two statements side by side detected on any page; 5: 5: latest period date wins, "revenue reserve" is not revenue; 4: figures split by stray spaces rejoined, side-by-side pages, OCR of scanned statement pages; 3: 3: group headings from section title lines (2: line above), column order checked against size
+STM_VERSION = 9    # 9: titles inside sentences skipped, spreads read in halves, unreadable text layers OCR'd; 8: 8: two-page spreads split at their true width; 7: 7: every statement line kept under the company's own wording; 6: 6: two statements side by side detected on any page; 5: 5: latest period date wins, "revenue reserve" is not revenue; 4: figures split by stray spaces rejoined, side-by-side pages, OCR of scanned statement pages; 3: 3: group headings from section title lines (2: line above), column order checked against size
 
 
 def parse_report_pdf(data: bytes):
@@ -1350,7 +1368,7 @@ def parse_report_pdf(data: bytes):
     p = parse_financial_text(text)
     head, pts = review_points(text)
     p["source"] = "report"
-    scanned = sum(1 for t in pages if len(t.strip()) < 200)
+    scanned = sum(1 for t in pages if _unreadable(t))
     if _n_items(p) < 3 or not pts or len(p.get("statements") or {}) < 2 and scanned >= 2:
         # scanned report, or scanned statement pages inside a text report (often the group accounts): OCR them
         ocr_pages = ocr_report_pages(data, pages)
@@ -1377,6 +1395,16 @@ def parse_report_pdf(data: bytes):
     return p
 
 
+def _unreadable(t):
+    """A page with no usable text: a scan, or a text layer of garbage (fonts without a character map)."""
+    t = t.strip()
+    if len(t) < 200:
+        return True
+    words = re.findall(r"[A-Za-z]{2,}", t)
+    common = sum(1 for w in words if w.lower() in ("the", "and", "of", "to", "for", "in", "on", "profit", "loss", "tax", "total", "net", "income", "company", "period"))
+    return len(words) > 30 and common < max(3, len(words) * 0.02)
+
+
 def ocr_report_pages(data: bytes, pages, max_ocr=80):
     """OCR pages with little text (scans), favouring the first pages (directors' review) and
     any page that mentions profit or loss."""
@@ -1385,7 +1413,7 @@ def ocr_report_pages(data: bytes, pages, max_ocr=80):
         import pypdfium2 as pdfium
     except ImportError:
         return []
-    idx = [i for i, t in enumerate(pages) if len(t.strip()) < 200][:max_ocr]
+    idx = [i for i, t in enumerate(pages) if _unreadable(t)][:max_ocr]
     if not idx:
         return []
     out = list(pages)
