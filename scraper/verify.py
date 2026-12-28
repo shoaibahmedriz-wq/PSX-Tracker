@@ -35,6 +35,7 @@ def totals(lines):
     ok = n = 0
     bad = []
     block, run, run2 = [], None, None      # lines since the last subtotal; the last two subtotals
+    members = []                            # the line dicts in the current block
     for l in lines:
         if l.get("ps"):
             continue
@@ -59,16 +60,20 @@ def totals(lines):
             if not good:
                 bad.append(l.get("label"))
             l["v"] = 1 if good else 0
-            run2, run, block = run, v, []
+            if good:
+                for m in members:
+                    m["vs"] = 1                 # proven by the addition
+            run2, run, block, members = run, v, [], []
         elif TOTAL_RE.match(l.get("label") or ""):
-            run2, run, block = run, v, []
+            run2, run, block, members = run, v, [], []
         else:
             # an unlabelled subtotal (e.g. "Revenue from contracts" after gross revenue less sales tax) starts afresh
             if len(block) >= 2 and len(block) <= 9 and any(_close(abs(sum(sg * abs(x) for sg, x in zip(signs, block))), abs(v))
                                                            for signs in product((1, -1), repeat=len(block))):
-                block = [v]
+                block, members = [v], [l]
             else:
                 block.append(v)
+                members.append(l)
     return ok, n, bad
 
 
@@ -142,17 +147,20 @@ def company(detail, raw_latest, psx_ok):
     out["lastYear"] = last_year(res, quarterly=detail.get("quarterly"))
     sr = (raw_latest or {}).get("second_read") if raw_latest else None
     if sr:
-        out["second"] = {b: {"agree": len(v.get("agree") or []) + (v.get("lines_agree") or 0) if isinstance(v, dict) else 0,
-                             "differ": [d["item"] for d in v.get("differ") or []] + list(v.get("lines_differ") or [])}
-                         for b, v in sr.items() if isinstance(v, dict)}
-        out["secondHow"] = sr.get("how")
-        # mark lines the second reading disagreed on
+        norm = lambda x: re.sub(r"[^a-z]+", " ", (x or "").lower()).strip()
+        out["second"], out["secondHow"] = {}, sr.get("how")
         for b, v in sr.items():
             if not isinstance(v, dict):
                 continue
-            bad = {re.sub(r"[^a-z]+", " ", (x or "").lower()).strip() for x in v.get("lines_differ") or []}
+            proven = {norm(l.get("label")) for l in L.get(b) or [] if l.get("v") == 1 or l.get("vs") == 1}
+            # a disagreement where the first reading is proven (PSX's own figure, or the statement's arithmetic)
+            # is the second reading's mistake, not the figure's
+            dif = [d["item"] for d in v.get("differ") or [] if not (psx_ok and b == "Unconsolidated" and d["item"] in ("PAT", "Revenue", "EPS"))]
+            ldif = [x for x in v.get("lines_differ") or [] if norm(x) not in proven]
+            out["second"][b] = {"agree": len(v.get("agree") or []) + (v.get("lines_agree") or 0), "differ": dif + ldif}
+            bad = {norm(x) for x in ldif}
             for l in L.get(b) or []:
-                if re.sub(r"[^a-z]+", " ", (l.get("label") or "").lower()).strip() in bad:
+                if norm(l.get("label")) in bad:
                     l["r2"] = 0
     elif raw_latest is not None:
         out["second"] = None

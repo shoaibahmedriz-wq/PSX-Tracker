@@ -1409,7 +1409,7 @@ def parse_report_pdf(data: bytes):
         p["explain"] = profit_explanations(otext)
     p["diag"] = {"pages": len(pages), "chars": len(text), "has_director_word": bool(re.search(r"director", text, re.I))}
     try:
-        p["second_read"] = second_read(data, pages, p)
+        p["second_read"] = second_read(data, pages, p, ocr_pages if "ocr_pages" in locals() else None)
     except Exception as e:                           # the check must never cost the reading itself
         log.info("Second reading failed: %s", e)
         p["second_read"] = None
@@ -1421,7 +1421,7 @@ def _same(a, b):
     return a is not None and b is not None and abs(a - b) <= max(abs(b) * 0.0005, 0.0015)
 
 
-def second_read(data: bytes, pages, p):
+def second_read(data: bytes, pages, p, ocr_pages=None):
     """Read the statement pages a second, independent way and compare figure by figure: a text report is
     read again from the page images (OCR); a scanned one is read again at a higher resolution with a
     different layout mode. A figure both readings agree on is confirmed; one they disagree on is flagged."""
@@ -1435,7 +1435,8 @@ def second_read(data: bytes, pages, p):
         return None
     by_ocr = (p.get("source") or "").endswith("OCR")
     idx = []
-    for i, t in enumerate(pages):
+    look = ocr_pages if (by_ocr and ocr_pages) else pages     # where the first reading found the statements
+    for i, t in enumerate(look):
         if HEAD_RE.search(t) and (by_ocr or not _unreadable(t)) and len(NUM_RE.findall(t)) >= 15:
             idx.append(i)
     if by_ocr and not idx:
@@ -1470,6 +1471,9 @@ def second_read(data: bytes, pages, p):
             continue                                  # the second reading did not find this statement: no verdict
         ob, agree = best
         oitems = ostm[ob]
+        common = [it for it in items if it in oitems]
+        if len(agree) * 2 < len(common):
+            continue                                  # mostly different: not the same statement (e.g. company vs group)
         differ = [{"item": it, "read": v.get("cur_q") if v.get("cur_q") is not None else v.get("cur_cum"),
                    "second": oitems[it].get("cur_q") if oitems[it].get("cur_q") is not None else oitems[it].get("cur_cum")}
                   for it, v in items.items() if it in oitems and it not in agree]
