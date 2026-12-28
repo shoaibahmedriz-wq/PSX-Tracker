@@ -1022,6 +1022,8 @@ svg.rrg g.rs{transition:opacity .15s} svg.rrg g.rs.rs-faint{opacity:.28} svg.rrg
 .rep .kpi{padding:5px 9px;border-right:1px solid var(--ln)} .rep .kpi:last-child{border-right:0}
 .rep .kpi>span{display:block;font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--n2)} .rep .kpi>b{display:block;font-size:14.5px;margin-top:2px;white-space:nowrap;color:#14213d} .rep .kpi>b span{font-size:inherit} .rep .kpi>i{display:block;font-style:normal;font-size:10px;color:var(--n2)}
 .rep .rs{margin:0 0 10px} .rep .rs h2{break-after:avoid;page-break-after:avoid} .rep .rs h2{border-bottom:2px solid var(--hd,#14213d);padding-bottom:3px;color:var(--hd,#14213d)}
+.rep .evc{display:flex;flex-direction:column} .rep .evc-r{display:grid;grid-template-columns:78px 1fr;gap:10px;align-items:baseline;padding:5px 2px;border-bottom:1px solid var(--ln,#e5e7eb);break-inside:avoid;page-break-inside:avoid}
+.rep .evc-d{font-size:11.5px;white-space:nowrap} .rep .evc-d b{font-weight:800} .rep .evc-l{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:11px;line-height:1.45;min-width:0} .rep .evc-i{white-space:nowrap} .rep .evc-i a{font-weight:800;color:inherit;text-decoration:none}
 .rep .evx{display:flex;flex-direction:column} .rep .evx-r{display:grid;grid-template-columns:74px 112px 1fr;gap:12px;align-items:start;padding:7px 2px;border-bottom:1px solid var(--ln,#e5e7eb);break-inside:avoid;page-break-inside:avoid}
 .rep .evx-d{display:flex;flex-direction:column;line-height:1.25} .rep .evx-d b{font-size:12.5px} .rep .evx-d span{font-size:10px;color:var(--n2,#64748b)}
 .rep .evx-c{display:flex;flex-direction:column;gap:2px;line-height:1.25} .rep .evx-c a{font-weight:800;font-size:12px;color:inherit;text-decoration:none} .rep .evx-t{font-size:10px;color:var(--n2,#64748b);white-space:nowrap}
@@ -8378,12 +8380,19 @@ function evCard(e){
 }
 // section used inside the snapshot, index and company reports
 function evReportHTML(keep, who, days=7, num="8"){
-  let L=evUpcoming(days, keep); if(!L.length) return "";
-  const more=L.length>12; L=L.slice(0,12);
-  return `<div class="rs ev-rs"><h2>${num} · Corporate events, next ${days} days <small>${who}</small></h2><div class="evx">${L.map(e=>{ const c=evCard(e);
-    return `<div class="evx-r"><div class="evx-d"><b>${esc(evDay(e.date,{day:"numeric",month:"short"}))}</b><span>${esc(evDay(e.date,{weekday:"long"}))}</span>${e.time?`<span>${esc(e.time)}</span>`:""}</div>
-      <div class="evx-c"><a href="#/c/${esc(e.sym)}" data-snapgo>${esc(e.sym)}</a><span class="evx-t">${c.ic} ${esc(c.tag)}</span></div>
-      <div class="evx-w"><b>${esc(c.head)}</b>${c.sub?`<span>${esc(c.sub)}</span>`:""}</div></div>`; }).join("")}</div>${more?`<div class="mut" style="font-size:10.5px;margin-top:3px">More on the portal: Announcements → Calendar.</div>`:""}</div>`;
+  const L=evUpcoming(days, keep); if(!L.length) return "";
+  // one line a day: who, what, in a few words; money events (dividends, bonus) first
+  const rank=e=>e.div||e.bonus_pct||e.right_pct?0:evCat(e)==="gm"?1:evCat(e)==="results"?2:3;
+  const ic=e=>e.div?"💰":e.bonus_pct||e.right_pct?"🎁":evCat(e)==="gm"?"👥":evCat(e)==="results"||evCat(e)==="board"?"📊":"📕";
+  const days_={}; L.forEach(e=>{ (days_[e.date]=days_[e.date]||[]).push(e); });
+  const cnt=k=>L.filter(k).length, nR=cnt(e=>evCat(e)==="results"), nD=cnt(e=>e.div), nB=cnt(e=>e.bonus_pct||e.right_pct), nG=cnt(e=>evCat(e)==="gm");
+  const sum=[nR?`${nR} results meeting${nR>1?"s":""}`:"", nD?`${nD} dividend${nD>1?"s":""}`:"", nB?`${nB} bonus/right`:"", nG?`${nG} general meeting${nG>1?"s":""}`:""].filter(Boolean).join(" · ");
+  const item=e=>{ let l=evCellLbl(e).replace(/^Full-year results$/,"FY results").replace(/^Half-year results$/,"HY results").replace(/^9-month results$/,"9M results").replace(/^Quarter results$/,"Q results");
+    return `<span class="evc-i">${ic(e)} <a href="#/c/${esc(e.sym)}" data-snapgo>${esc(e.sym)}</a> ${esc(l)}</span>`; };
+  return `<div class="rs ev-rs"><h2>${num} · Corporate events, next ${days} days <small>${who} · ${L.length} events${sum?`: ${sum}`:""}</small></h2>
+    <div class="evc">${Object.entries(days_).map(([d,E])=>{ E.sort((a,b)=>rank(a)-rank(b)); const sh=E.slice(0,14);
+      return `<div class="evc-r"><div class="evc-d"><b>${esc(evDay(d,{weekday:"short"}))}</b> ${esc(evDay(d,{day:"numeric",month:"short"}))}</div><div class="evc-l">${sh.map(item).join("")}${E.length>sh.length?`<span class="evc-i mut">+${E.length-sh.length} more</span>`:""}</div></div>`; }).join("")}</div>
+    <div class="mut" style="font-size:10px;margin-top:3px">💰 dividend · 🎁 bonus or right shares · 👥 AGM / EOGM · 📊 board meeting on results · 📕 books close. Details: Announcements → Calendar.</div></div>`;
 }
 // the dedicated report: the next two weeks for investors
 async function openEventsReport(){ await loadEvents(); SNAPK="ev"; openSnapshot(true); }
