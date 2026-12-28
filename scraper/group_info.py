@@ -41,13 +41,26 @@ def num(t):
 
 def clean_name(n):
     n = re.sub(r"\s+", " ", n).strip(" -–•.,;:)(")
-    n = re.sub(r"^(?:\(?[a-z0-9ivx]{1,4}[).]\s*|\d+(?:\.\d+)*\s+|[-–•]\s*)+", "", n, flags=re.I)
+    n = re.sub(r"^(?:\(?[a-z0-9ivx]{1,4}[).\-]\s*|\d+(?:\.\d+)*\s*[-.)]?\s+|[-–•]\s*)+", "", n, flags=re.I)
+    n = re.sub(r"^.*?\b(?:consists?\s+of|comprises?(?:\s+of)?|namely|including|which\s+is|and)\s+", "", n, flags=re.I) if re.search(r"\b(consists?|comprises?|namely|including)\b", n, re.I) else n
+    n = re.sub(r"^(?:the|its|other|and|of)\s+", "", n, flags=re.I)
     return n.strip()
+
+
+def good_name(nm, own_key):
+    key = re.sub(r"[^a-z]", "", nm.lower())
+    words = [w for w in re.findall(r"[A-Za-z]+", nm) if w.lower() not in ("limited", "ltd", "private", "pvt", "inc", "llc", "company")]
+    if len(key) < 8 or len(words) < 1 or not re.match(r"[A-Z]", nm):
+        return False
+    if own_key and (key.startswith(own_key[:14]) or own_key.endswith(key) or key in own_key):
+        return False                        # the listed company itself
+    return not re.search(r"\b(fund|plan|scheme|trust|bank\s+limited\s+-|auditor|registrar)\b", nm, re.I)
 
 
 def subsidiaries(pages, own_name):
     """Subsidiaries and holdings from the page(s) that describe the group."""
-    own = re.sub(r"[^a-z]", "", (own_name or "").lower())[:18]
+    own_full = re.sub(r"[^a-z]", "", (own_name or "").lower())
+    own = own_full[:18]
     found, order = {}, []
     for i, t in enumerate(pages):
         lo = t.lower()
@@ -65,8 +78,8 @@ def subsidiaries(pages, own_name):
                 continue
             nm, pct = clean_name(m.group(1)), float(m.group(2))
             key = re.sub(r"[^a-z]", "", nm.lower())
-            if not (0 < pct <= 100) or len(key) < 6 or (own and key.startswith(own)):
-                continue
+            if not (50 <= pct <= 100) or not good_name(nm, own_full):
+                continue                    # a subsidiary is controlled: over half held
             if re.search(r"\b(bank|auditor|chartered|registrar|trustee)s?\b", nm, re.I) and pct >= 100:
                 continue
             if key not in found:
@@ -82,7 +95,7 @@ def subsidiaries(pages, own_name):
             for nm in re.findall(NAME, m.group(2)):
                 nm = clean_name(re.sub(r"^(and|namely|subsidiary\s+company|its)\s+", "", nm.strip(), flags=re.I))
                 key = re.sub(r"[^a-z]", "", nm.lower())
-                if len(key) < 6 or (own and key.startswith(own)) or key in found:
+                if not good_name(nm, own_full) or key in found:
                     continue
                 found[key] = {"n": nm, "pct": 100.0 if whole else None}
                 order.append(key)
