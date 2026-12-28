@@ -504,7 +504,7 @@ kbd{font:11px/1 ui-monospace,monospace;border:1px solid var(--line);border-botto
 .pal .res a{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:8px;color:var(--ink);cursor:pointer}
 .pal .res a:hover{text-decoration:none} .pal .res a.sel{background:color-mix(in srgb,var(--accent) 14%,var(--surface))}
 .pal .res a b{min-width:64px} .pal .res a span{color:var(--ink-2);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
-.pal .snap{overflow:auto;padding:18px 20px;min-height:420px}
+.pal .snap{overflow:auto;padding:18px 20px;min-height:420px;max-height:84vh;box-sizing:border-box;overscroll-behavior:contain} .pal{grid-template-rows:minmax(0,1fr)} .pal .side{max-height:84vh}
 .pal .foot{border-top:1px solid var(--line);padding:8px 12px;font-size:11.5px;color:var(--ink-2);display:flex;gap:12px;flex-wrap:wrap}
 .pal .foot kbd{margin:0 3px 0 0}
 .snap h2{margin:0;font-size:20px} .snap .sub{color:var(--ink-2);font-size:13px;margin:2px 0 12px}
