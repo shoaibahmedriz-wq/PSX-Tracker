@@ -1022,6 +1022,11 @@ svg.rrg g.rs{transition:opacity .15s} svg.rrg g.rs.rs-faint{opacity:.28} svg.rrg
 .rep .kpi{padding:5px 9px;border-right:1px solid var(--ln)} .rep .kpi:last-child{border-right:0}
 .rep .kpi>span{display:block;font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--n2)} .rep .kpi>b{display:block;font-size:14.5px;margin-top:2px;white-space:nowrap;color:#14213d} .rep .kpi>b span{font-size:inherit} .rep .kpi>i{display:block;font-style:normal;font-size:10px;color:var(--n2)}
 .rep .rs{margin:0 0 10px} .rep .rs h2{break-after:avoid;page-break-after:avoid} .rep .rs h2{border-bottom:2px solid var(--hd,#14213d);padding-bottom:3px;color:var(--hd,#14213d)}
+.rep table.evm{width:100%;border-collapse:collapse;table-layout:fixed} .rep table.evm th,.rep table.evm td{text-align:left!important;white-space:normal!important;background:none!important;text-transform:none!important;letter-spacing:0!important;vertical-align:top;padding:5px 6px!important;border-bottom:1px solid var(--ln,#e5e7eb)}
+.rep table.evm thead th{font-size:9.5px!important;font-weight:600!important;color:var(--n2,#64748b)!important;border-bottom:1.5px solid currentColor} .rep table.evm thead th b{display:block;font-size:11px;color:var(--ink,#0f172a);font-weight:800}
+.rep table.evm tbody th{width:118px;font-size:10.5px!important;font-weight:800!important;color:inherit!important} .rep table.evm tbody th span{display:block;font-size:9.5px;font-weight:500;color:var(--n2,#64748b)}
+.rep table.evm td{font-size:11px;line-height:1.35} .rep table.evm td div{display:inline-block;margin:0 10px 2px 0;vertical-align:top} .rep table.evm td a{font-weight:800;color:inherit;text-decoration:none} .rep table.evm td i{font-style:normal;font-size:9.5px;color:var(--n2,#64748b);margin-left:4px}
+.rep table.evm tr{break-inside:avoid;page-break-inside:avoid}
 .rep .evf{columns:3 200px;column-gap:22px;column-rule:1px solid var(--ln,#e5e7eb)} .rep .evf-h{break-after:avoid;break-inside:avoid;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;padding:6px 0 3px;color:var(--n2,#64748b)}
 .rep .evf-h:first-child{padding-top:0} .rep .evf-h span{font-weight:700} .rep .evf-r{break-inside:avoid;display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:baseline;padding:2.5px 0;border-bottom:1px dotted var(--ln,#e5e7eb);font-size:11px}
 .rep .evf-r a{font-weight:800;color:inherit;text-decoration:none} .rep .evf-n{color:var(--n2,#64748b);font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0} .rep .evf-d{font-size:10.5px;white-space:nowrap}
@@ -8400,7 +8405,11 @@ function evReportHTML(keep, who, days=7, num="8"){
            ["Book closures",()=>true,e=>e.purpose==="meeting"?"for meeting":e.purpose==="tfc"?"TFC":""]];
   const used=new Set(), rows=G.map(([t,f,lab])=>{ const E=L.filter(e=>!used.has(e)&&f(e)); E.forEach(e=>used.add(e)); return [t,E,lab]; }).filter(r=>r[1].length);
   return `<div class="rs ev-rs"><h2>${num} · Corporate events, next ${days} days <small>${who} · ${L.length} events</small></h2>
-    <div class="evf">${rows.map(([t,E,lab])=>`<div class="evf-h">${t} <span>${E.length}</span></div>${E.map(e=>{ const l=lab(e).replace(/^(AGM|EOGM): /,"$1 · "); return `<div class="evf-r"><a href="#/c/${esc(e.sym)}" data-snapgo>${esc(e.sym)}</a><span class="evf-n">${esc(l)}</span><span class="evf-d">${esc(day(e.date))}</span></div>`; }).join("")}`).join("")}</div>
+    ${(()=>{ const ds=[...new Set(L.map(e=>e.date))].sort();
+      // notes that every entry in a row shares go to the row label, so cells hold symbols only
+      return `<table class="evm"><thead><tr><th></th>${ds.map(d=>`<th>${esc(evDay(d,{weekday:"short"}))}<b>${esc(evDay(d,{day:"numeric",month:"short"}))}</b></th>`).join("")}</tr></thead><tbody>${rows.map(([t,E,lab])=>{
+        const ls=E.map(e=>lab(e).replace(/^(AGM|EOGM): /,"$1 · ")).filter(Boolean), top=ls.sort((x,y)=>ls.filter(v=>v===y).length-ls.filter(v=>v===x).length)[0]||"", common=top&&ls.filter(v=>v===top).length>=Math.max(2,ls.length*0.6)?top:"";
+        return `<tr><th>${t}<span>${E.length}${common?` · ${esc(common)}`:""}</span></th>${ds.map(d=>`<td>${E.filter(e=>e.date===d).map(e=>{ const l=lab(e).replace(/^(AGM|EOGM): /,"$1 · "); return `<div><a href="#/c/${esc(e.sym)}" data-snapgo>${esc(e.sym)}</a>${l&&l!==common?`<i>${esc(l)}</i>`:""}</div>`; }).join("")}</td>`).join("")}</tr>`; }).join("")}</tbody></table>`; })()}
     <div class="mut" style="font-size:10px;margin-top:3px">Dates are the meeting or book-closure day. Times and details: Announcements → Calendar.</div></div>`;
 }
 // the dedicated report: the next two weeks for investors
