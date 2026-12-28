@@ -186,6 +186,8 @@ body{margin:0}
 .gl-tw{display:block;position:relative} .gl-tw:hover>.gl-big b,.gl-tw:hover .gl-rb{filter:brightness(1.08)} .gl-m .gl-tw{text-transform:none;letter-spacing:0;font-size:inherit;color:inherit;white-space:normal;display:flex;flex-direction:column;gap:1px;min-width:0;border-radius:8px;margin:-4px;padding:4px} .gl-m .gl-tw:hover{background:color-mix(in srgb,var(--g2) 7%,transparent)}
 .gl-tw .pf-tip{width:min(320px,80vw);font-size:12.5px;line-height:1.5;color:var(--ink);text-transform:none;letter-spacing:0;white-space:normal;font-weight:400} .gl-tw .pf-tip b{font-weight:700;color:var(--ink)} .gl-m .gl-tw .pf-tip b,.gl-m .gl-tw .pf-tip i{font-size:12.5px;color:var(--ink);font-style:normal}
 .gl-m .gl-tw>span:first-child{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2);white-space:nowrap} .gl-big .pf-i{align-self:flex-start;opacity:.45} .gl-twp{display:block;flex:1;min-width:0} .gl-twr .gl-rl{margin-top:6px} .gl-twp .pf-tip{bottom:calc(100% + 6px);top:auto}
+.gl-best{grid-column:1/-1;display:flex;flex-direction:column;gap:2px;padding:12px 16px;border-radius:12px;background:color-mix(in srgb,#2f9e6b 10%,transparent);font-size:13px;color:var(--ink-2)} .gl-best b{color:var(--ink);font-size:15px}
+.gl-more{grid-column:1/-1;text-align:center} .pf-goal.gl-solo{grid-column:1/-1;max-width:620px;justify-self:center;width:100%}
 .gl-note{grid-column:1/-1;margin:2px 0 0;font-size:11.5px;color:var(--ink-2)}
 @media(max-width:1000px){ .gl-main{grid-template-columns:1fr 1fr} } @media(max-width:640px){ .gl-main{grid-template-columns:1fr} }
 .pf-head{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px} .pf-head>div{flex:1 1 300px;display:flex;flex-direction:column;gap:2px;padding:14px 16px;border-radius:12px;background:color-mix(in srgb,#2f9e6b 9%,transparent);font-size:13px;color:var(--ink-2)}
@@ -5302,8 +5304,12 @@ function pfGoalCards(on){
       ${rk.length?`<div class="gl-cmp">${G.risk.map((o,i)=>o?`<div><span>${["Low","Medium","High"][i]}</span><i style="height:${Math.max(10,Math.min(100,o.ret/Math.max(...rk.map(x=>x.ret),0.01)*100))*0.62}%"></i><b>${pfPct(o.ret,0)}</b><em>±${pfPct(o.vol,0)}</em></div>`:"").join("")}</div>
       <p class="gl-x">Expected return a year rises with risk: about <b>${pfPct(rk[0].ret,0)}</b> at low risk to <b>${pfPct(rk[rk.length-1].ret,0)}</b> at high, with yearly swings of ±${pfPct(rk[0].vol,0)} to ±${pfPct(rk[rk.length-1].vol,0)}.</p>`:`<p class="gl-x">See the most return each risk level can aim for.</p>`}
       <span class="gl-go">Compare →</span></button>`;
-  return cmp+Object.entries(PF_PRESETS).map(([k,p])=>{ const o=G[k];
-    return `<button type="button" class="pf-goal gl-${rl[p.s.risk]}" data-pfp="${k}">
+  // the best option: most expected return over the safe rate for each unit of risk (Sharpe)
+  const sc=k=>{ const o=G[k]; return o&&o.vol>0?(o.ret-(G.rf||0))/o.vol:-9; }, best=Object.keys(PF_PRESETS).reduce((a,k)=>sc(k)>sc(a)?k:a,Object.keys(PF_PRESETS)[0]);
+  const all=!!PFS.goalAll, keys=all?Object.keys(PF_PRESETS):[best];
+  const bo=G[best], bestNote=bo?`<div class="gl-best"><b>Best option right now: ${esc(PF_PRESETS[best].l)}</b><span>It aims for the most return over the ${fmt((G.rf||0)*100,1)}% policy rate for each unit of risk (return ÷ risk ${fmt(sc(best),2)}${Object.keys(PF_PRESETS).filter(k=>k!==best&&G[k]).length?`; next best ${esc(PF_PRESETS[Object.keys(PF_PRESETS).filter(k=>k!==best&&G[k]).sort((a,b)=>sc(b)-sc(a))[0]].l)} ${fmt(sc(Object.keys(PF_PRESETS).filter(k=>k!==best&&G[k]).sort((a,b)=>sc(b)-sc(a))[0]),2)}`:""}).</span></div>`:"";
+  return (all?cmp:bestNote)+keys.map(k=>[k,PF_PRESETS[k]]).map(([k,p])=>{ const o=G[k];
+    return `<button type="button" class="pf-goal gl-${rl[p.s.risk]} ${all?"":"gl-solo"}" data-pfp="${k}">
       <div class="gl-top"><span class="gl-ic">${p.i}</span><div><b>${p.l}</b><small>${esc(p.tag||"")}</small></div><em class="gl-risk" title="${PF_RISK[p.s.risk].l} risk">${PF_RISK[p.s.risk].l} risk</em></div>
       ${o?(()=>{ const A=(PFS.quick&&PFS.quick.amount)||1e6, rfp=fmt(G.rf*100,1), n=o.P.holdings.length, by=pfRows();
         const t=(inner,tip,cls="")=>`<span class="pf-tw gl-tw ${cls}" tabindex="0">${inner}<span class="pf-tip" role="tooltip">${tip}</span></span>`;
@@ -5324,7 +5330,7 @@ function pfGoalCards(on){
       <p class="gl-x"><b>What to expect:</b> ${p.x}</p>
       <div class="gl-ft">${t(`<span class="gl-picks">${o.top.map(esc).join(" · ")}${n>3?` +${n-3}`:""}</span>`,`<b>${n} shares picked today</b><br>${allP}${o.cash>0.005?` · cash ${pfPct(o.cash,0)}`:""}<br>Press Build to see why each is in, how much to buy, and to change them.`,"gl-twp")}<span class="gl-go">Build →</span></div>`; })()
       :`<p class="gl-x">${p.d}</p><p class="gl-x"><b>What to expect:</b> ${p.x}</p><div class="gl-ft"><span>No shares fit right now</span><span class="gl-go">Open →</span></div>`}
-    </button>`; }).join("")+`<p class="gl-note">Expected figures are estimates from each portfolio's beta and the SBP policy rate. "Last 12 months" is how today's picks did over the past year, with dividends: hindsight, not a forecast. Likely range covers about two years in three.</p>`;
+    </button>`; }).join("")+`<div class="gl-more"><button type="button" class="btn" id="pfGoalAll">${all?"Show the best option only":`See all ${Object.keys(PF_PRESETS).length} options and compare risk levels`}</button></div><p class="gl-note">Expected figures are estimates from each portfolio's beta and the SBP policy rate. "Last 12 months" is how today's picks did over the past year, with dividends: hindsight, not a forecast. Likely range covers about two years in three.</p>`;
 }
 function pfPresetsHTML(){
   const cur=(PFS.set||{}).preset;
@@ -5358,6 +5364,7 @@ function portfolioPage(){
           <label class="pf-chk small"><input type="checkbox" id="pfAutoCash" ${PFS.autoCash!==false?"checked":""}> keep cash to stay within the risk limit</label></div>`:""}
         <p class="note">Estimates, not advice. Safe rate = ${pfRateTxt()}. Expected return = safe rate + beta × extra return for share risk (${fmt(P.set.rf,1)}% + β × ${fmt(P.set.erp,1)}%). Risk uses each share's last year of daily price moves and its beta to the KSE-100. Share counts are rounded down at today's prices; the remainder stays as cash.</p></div></div>`:""}`}`;
   pfModeWire(); pfWidgetsWire();
+  if($("#pfGoalAll")) $("#pfGoalAll").onclick=()=>{ PFS.goalAll=!PFS.goalAll; portfolioPage(); };
   document.querySelectorAll("[data-pfp]").forEach(b=>b.onclick=e=>{ if(e&&e.target.closest&&e.target.closest(".pf-tip")) return; if(e&&e.target.closest&&e.target.closest(".gl-tw")&&matchMedia("(hover: none)").matches) return; pfApplyPreset(b.dataset.pfp); portfolioPage(); if(!PFS.built.holdings.length) toast("No shares fit this preset right now"); setTimeout(()=>{ const r=$(".pf-pred")||$(".pf-res"); if(r) r.scrollIntoView({behavior:"smooth",block:"start"}); },60); });
   if($("#pfBackQ")) $("#pfBackQ").onclick=()=>{ PFS.fromQuick=false; PFS.built=null; portfolioPage(); };
   if($("#pfQForm")) $("#pfQForm").onsubmit=e=>{ e.preventDefault(); const amount=pfClamp(pfAmtVal("pfQAmt"),10000,1e10), mo=pfClamp(Math.round(parseFloat($("#pfQMo").value)||12),1,120);
