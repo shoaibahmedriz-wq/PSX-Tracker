@@ -199,6 +199,14 @@ body{margin:0}
 .mk-how summary{cursor:pointer;list-style:none} .mk-how summary::-webkit-details-marker{display:none} .mk-how summary::after{content:"▾";margin-left:auto;color:var(--ink-2)} .mk-how[open] summary::after{content:"▴"} .mk-how:not([open]) summary{border-bottom:0}
 .an-more{text-align:center;margin:6px 0 16px}
 @media(max-width:640px){ .hj{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px} .hj a{flex:0 0 46%;scroll-snap-align:start} }
+/* verification */
+.vstrip{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 2px;font-size:12px}
+.vstrip>b{margin-right:4px;font-size:12.5px} .vstrip>b.ok{color:var(--up)} .vstrip>b.warn{color:#b26a00}
+.vchip{padding:3px 8px;border-radius:999px;border:1px solid var(--line);background:var(--surface);cursor:help;white-space:nowrap}
+.vchip.ok{border-color:color-mix(in srgb,var(--up) 45%,transparent);color:var(--up)}
+.vchip.warn{border-color:#e0a030;color:#b26a00;background:color-mix(in srgb,#e0a030 10%,transparent)}
+.vchip.na{color:var(--ink-2)}
+.vwarn{color:#b26a00;cursor:help;font-size:12px}
 /* statement as printed */
 table.fin.st tr.tot td{font-weight:650}
 table.fin.st td:first-child{max-width:340px;white-space:normal}
@@ -1771,7 +1779,7 @@ function stmtLines(lines, pat, rev){
       // "(" left on the label: the first figure was printed in brackets; the others follow the row's own signs
       let va=r[a], vb=r[b];
       if((/\(\s*$/.test(r.label||"")||(flip&&/^(net\s+)?\(?loss\b/i.test(lab)))&&va>0){ const others=[r.prevQ,r.curCum,r.prevCum,r.curQ].filter(v=>v!=null&&v!==r[a]); va=-va; if(vb>0&&!others.some(v=>v<0)&&!flip) vb=-vb; }
-      out.push({lab, k, ps:r.ps, a:va==null?null:r.ps?va:va*f, b:vb==null?null:r.ps?vb:vb*f});
+      out.push({lab, k, ps:r.ps, a:va==null?null:r.ps?va:va*f, b:vb==null?null:r.ps?vb:vb*f, v:r.v, r2:r.r2});
       if(r.ps && /dilut/i.test(lab)) break;
     }
     return out.length>=3?out:null;
@@ -1794,11 +1802,29 @@ function revLabel(d){
     if(r&&/[a-z]{3}/.test(r.label)) return shortLab(r.label); } }
   return /bank/i.test(d&&d.sector||"") ? "Mark-up / interest earned" : "Sales / income";
 }
+// how far each figure is confirmed: PSX, the statement's own totals, last year's figures, a second reading
+function verifyStrip(d){
+  const v=d.verify; if(!v) return "";
+  const chips=[]; let ok=0, warn=0;
+  const chip=(state,txt,tip)=>{ if(state==="ok") ok++; if(state==="warn") warn++;
+    chips.push(`<span class="vchip ${state}" title="${esc(tip)}">${state==="ok"?"✓":state==="warn"?"⚠":"·"} ${esc(txt)}</span>`); };
+  chip(v.psx?"ok":"warn", v.psx?"Profit matches PSX":"Profit not confirmed by PSX",
+       v.psx?"The profit read from the company's statement equals the figure PSX publishes.":"PSX's published profit could not be matched to the statement read from the report, so the PSX figure is shown.");
+  const T=Object.values(v.totals||{}); if(T.length){ const n=T.reduce((a,t)=>a+t.n,0), g=T.reduce((a,t)=>a+t.ok,0), bad=T.flatMap(t=>t.bad||[]);
+    chip(g===n?"ok":"warn", g===n?`Totals add up (${g}/${n})`:`${n-g} of ${n} totals don't add up`, g===n?"Every subtotal on the statement equals the lines above it.":"These subtotals don't equal the lines above them (a line may be missing or misread): "+bad.join("; ")); }
+  const Y=v.lastYear; if(Y){ chip(Y.match===Y.checked?"ok":"warn", Y.match===Y.checked?"Year-before figures match":`Year-before ${Y.diff.map(x=>x.item==="PAT"?"profit":x.item==="Revenue"?"sales":x.item).join(", ")} differ`,
+       Y.match===Y.checked?`The "year before" column agrees with ${Y.src}.`:`The "year before" column differs from ${Y.src}: `+Y.diff.map(x=>`${x.item} ${fmt(x.now,2)} vs ${fmt(x.then,2)}`).join("; ")+". Either a misread or the company restated last year."); }
+  else chip("na","No year-ago figures to compare","There is no earlier report or PSX record for the same period to compare with.");
+  if(!v.second || !Object.keys(v.second).length) chip("na","Second reading pending","The statement pages will be read a second, independent way as reports are re-read.");
+  else { const S2=Object.values(v.second), ag=S2.reduce((a,x)=>a+x.agree,0), df=S2.flatMap(x=>x.differ);
+    chip(df.length?"warn":"ok", df.length?`Second reading differs on ${df.length}`:`Second reading agrees (${ag})`, df.length?`Read again from ${v.secondHow||"the page images"}, these differ: `+df.join("; "):`Read again from ${v.secondHow||"the page images"}: ${ag} figures came out the same.`); }
+  return `<div class="vstrip"><b class="${warn?"warn":"ok"}">${warn?`⚠ ${warn} check${warn>1?"s":""} need${warn>1?"":"s"} a look`:`✓ Figures checked`}</b>${chips.join("")}</div>`;
+}
 function finPanel(d){
   S.revLab=revLabel(d);
   const g=groupData(d);
   const gb=S.finBasis==="group"&&g;
-  return `<div class="card"><div class="bd">${finKpis(d)}${finBoth(d)}
+  return `<div class="card"><div class="bd">${finKpis(d)}${verifyStrip(d)}${finBoth(d)}
     <div class="finsw"><b>History</b>${g?`<span class="seg"><button data-finb="unc" class="${gb?"":"on"}">Company only</button><button data-finb="group" class="${gb?"on":""}">Group (consolidated)</button></span>`:`<span class="small muted">company only</span>`}</div>
     ${gb?finGroupQuarterly(g)+finGroupAnnual(g):finQuarterly(d)+finAnnual(d)}
     <div class="acts"><button class="btn" data-copyfin>Copy figures</button><button class="btn" data-dlfin>Download CSV</button>${d.pdf?`<a class="btn" href="${esc(d.pdf)}" target="_blank" rel="noopener">Latest report (PDF)</a>`:""}</div></div></div>
@@ -1890,7 +1916,7 @@ function finBoth(d, brief){        // brief: the four-line summary only (search 
     if(us && !brief){
       const rows=us.map(r=>({...r})), at=new Map(rows.map((r,i)=>[r.k,i]));
       if(cs){ let last=-1; const ins=[];
-        cs.forEach(r=>{ if(at.has(r.k)){ const i=at.get(r.k); rows[i].ca=r.a; rows[i].cb=r.b; last=i; } else ins.push([last,{lab:r.lab,k:r.k,ps:r.ps,ca:r.a,cb:r.b}]); });
+        cs.forEach(r=>{ if(at.has(r.k)){ const i=at.get(r.k); rows[i].ca=r.a; rows[i].cb=r.b; rows[i].cv=r.v; rows[i].cr2=r.r2; last=i; } else ins.push([last,{lab:r.lab,k:r.k,ps:r.ps,ca:r.a,cb:r.b,cv:r.v,cr2:r.r2}]); });
         ins.reverse().forEach(([i,r])=>rows.splice(i+1,0,r)); }
       let gl=!!cs;
       if(!cs && Object.keys(cRows).length){        // group statement not readable line by line: its checked key figures on the matching lines
@@ -1901,7 +1927,9 @@ function finBoth(d, brief){        // brief: the four-line summary only (search 
       const fm=(r,v)=>v==null?"–":r.ps?fmt(v,2):money(v);
       const tot=lab=>/^(net |total|profit|loss|\(loss\)|earnings|basic)/i.test(lab);
       const cellS=(r,a,b)=>a==null&&b==null?'<td></td><td></td><td></td>':`<td>${fm(r,a)}</td><td class="muted">${fm(r,b)}</td><td${gcol(a,b)}>${gtxt(a,b)}</td>`;
-      const bodyS=rows.map(r=>`<tr${tot(r.lab)?' class="tot"':''}><td>${esc(r.lab)}</td>${cellS(r,r.a,r.b)}${gl?cellS(r,r.ca,r.cb):''}</tr>`).join("");
+      const mk=r=>{ const t=[]; if(r.v===0||r.cv===0) t.push("this total does not equal the lines above it, so a line may be missing or misread"); if(r.r2===0||r.cr2===0) t.push("a second reading of the page gave a different figure");
+        return t.length?` <span class="vwarn" title="Check: ${esc(t.join("; "))}">⚠</span>`:""; };
+      const bodyS=rows.map(r=>`<tr${tot(r.lab)?' class="tot"':''}><td>${esc(r.lab)}${mk(r)}</td>${cellS(r,r.a,r.b)}${gl?cellS(r,r.ca,r.cb):''}</tr>`).join("");
       const per=pr.curQ?`${pr.curQ} vs ${pr.prevQ||"a year earlier"}`:(u.period?`${u.period} vs ${u.cmpPeriod||"a year earlier"}`:"");
       const patU=u.pat??p.pat, patG=gl?c.pat:null;
       const share=patU!=null&&patG>0&&patU>0?`<div class="small muted" style="margin-top:6px">The parent company earned <b>${fmt(patU/patG*100,0)}%</b> of group profit this period; subsidiaries and associates made up the rest${patU>patG?" (they lost money overall)":""}.</div>`:"";

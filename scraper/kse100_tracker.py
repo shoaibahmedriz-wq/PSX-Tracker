@@ -1366,10 +1366,12 @@ def _stm_gap(h):
             return True
         if L.get("Consolidated") and L.get("Consolidated") == L.get("Unconsolidated"):
             return True
+    if h.get("stm_v", 1) < 10 and "second_read" not in h:   # v10: every statement read a second way to confirm it
+        return True
     return False
 
 
-STM_VERSION = 9    # 9: titles inside sentences skipped, spreads read in halves, unreadable text layers OCR'd; 8: 8: two-page spreads split at their true width; 7: 7: every statement line kept under the company's own wording; 6: 6: two statements side by side detected on any page; 5: 5: latest period date wins, "revenue reserve" is not revenue; 4: figures split by stray spaces rejoined, side-by-side pages, OCR of scanned statement pages; 3: 3: group headings from section title lines (2: line above), column order checked against size
+STM_VERSION = 10   # 10: second, independent reading of the statement pages; 9: 9: titles inside sentences skipped, spreads read in halves, unreadable text layers OCR'd; 8: 8: two-page spreads split at their true width; 7: 7: every statement line kept under the company's own wording; 6: 6: two statements side by side detected on any page; 5: 5: latest period date wins, "revenue reserve" is not revenue; 4: figures split by stray spaces rejoined, side-by-side pages, OCR of scanned statement pages; 3: 3: group headings from section title lines (2: line above), column order checked against size
 
 
 def parse_report_pdf(data: bytes):
@@ -1406,8 +1408,86 @@ def parse_report_pdf(data: bytes):
     if not p["explain"] and 'otext' in locals():
         p["explain"] = profit_explanations(otext)
     p["diag"] = {"pages": len(pages), "chars": len(text), "has_director_word": bool(re.search(r"director", text, re.I))}
+    try:
+        p["second_read"] = second_read(data, pages, p)
+    except Exception as e:                           # the check must never cost the reading itself
+        log.info("Second reading failed: %s", e)
+        p["second_read"] = None
     p["stm_v"] = STM_VERSION
     return p
+
+
+def _same(a, b):
+    return a is not None and b is not None and abs(a - b) <= max(abs(b) * 0.0005, 0.0015)
+
+
+def second_read(data: bytes, pages, p):
+    """Read the statement pages a second, independent way and compare figure by figure: a text report is
+    read again from the page images (OCR); a scanned one is read again at a higher resolution with a
+    different layout mode. A figure both readings agree on is confirmed; one they disagree on is flagged."""
+    stm, lines = p.get("statements") or {}, p.get("lines") or {}
+    if not stm:
+        return None
+    try:
+        import pytesseract
+        import pypdfium2 as pdfium
+    except ImportError:
+        return None
+    by_ocr = (p.get("source") or "").endswith("OCR")
+    idx = []
+    for i, t in enumerate(pages):
+        if HEAD_RE.search(t) and (by_ocr or not _unreadable(t)) and len(NUM_RE.findall(t)) >= 15:
+            idx.append(i)
+    if by_ocr and not idx:
+        idx = [i for i, t in enumerate(pages) if _unreadable(t)][:12]
+    idx = idx[:5]
+    if not idx:
+        return None
+    doc = pdfium.PdfDocument(data)
+    texts = []
+    try:
+        for i in idx:
+            img = doc[i].render(scale=(300 if by_ocr else 200) / 72).to_pil().convert("L")
+            cfg = "--psm 4" if by_ocr else "--psm 6"
+            t = pytesseract.image_to_string(img, config=cfg)
+            if img.width > img.height * 1.15:
+                w, h = img.size
+                t = "\n".join(pytesseract.image_to_string(img.crop(b), config=cfg) for b in ((0, 0, w // 2, h), (w // 2, 0, w, h)))
+            texts.append(fix_split_numbers(t))
+    finally:
+        doc.close()
+    q = parse_financial_text("\n".join(texts), default_unit=detect_unit_factor("\n".join(pages)))
+    ostm, olines = q.get("statements") or {}, q.get("lines") or {}
+    out = {"how": "higher-resolution OCR" if by_ocr else "page images (OCR)", "pages": [i + 1 for i in idx]}
+    norm = lambda t: re.sub(r"[^a-z]+", " ", (t or "").lower()).strip()
+    for b, items in stm.items():
+        best = None
+        for ob, oitems in ostm.items():
+            agree = [it for it, v in items.items() if it in oitems and any(_same(v.get(c), oitems[it].get(c)) for c in ("cur_q", "cur_cum"))]
+            if best is None or len(agree) > len(best[1]):
+                best = (ob, agree)
+        if not best or not best[1]:
+            continue                                  # the second reading did not find this statement: no verdict
+        ob, agree = best
+        oitems = ostm[ob]
+        differ = [{"item": it, "read": v.get("cur_q") if v.get("cur_q") is not None else v.get("cur_cum"),
+                   "second": oitems[it].get("cur_q") if oitems[it].get("cur_q") is not None else oitems[it].get("cur_cum")}
+                  for it, v in items.items() if it in oitems and it not in agree]
+        ol = {norm(l.get("label")): l for l in olines.get(ob) or []}
+        la, ld = 0, []
+        for l in lines.get(b) or []:
+            m = ol.get(norm(l.get("label")))
+            if not m:
+                continue
+            vals = [(l.get(c), m.get(c)) for c in ("cur_q", "prev_q", "cur_cum", "prev_cum") if l.get(c) is not None and m.get(c) is not None]
+            if not vals:
+                continue
+            if all(_same(x, y) for x, y in vals):
+                la += 1
+            else:
+                ld.append(l.get("label"))
+        out[b] = {"agree": agree, "differ": differ, "lines_agree": la, "lines_differ": ld[:20]}
+    return out if any(k in out for k in stm) else None
 
 
 def _unreadable(t):

@@ -1295,6 +1295,12 @@ def write_site_data(state, out_dir: Path):
             "quote": st.get("quote") if _portal_mode() == "private" else None,
             "updated": st.get("updated"),
         }
+        try:
+            import verify
+            detail["verify"] = verify.company(detail, hist_list[0] if hist_list else None, check == "verified")
+        except Exception as e:                      # a failed check must never cost the page
+            detail["verify"] = None
+            print(f"verify {sym} failed: {e}")
         detail["_fyLabels"] = (fy, labels)
         detail["_stm"] = (stm if check == "verified" else None, res.get("period_end"))
         details[sym] = detail

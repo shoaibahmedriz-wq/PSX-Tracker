@@ -85,6 +85,7 @@ def main():
                         print("     |", ln[:150])
                     break
         print("  reader picked:", {b: sorted(v.keys()) for b, v in (p.get("statements") or {}).items()}, p.get("status"))
+        print("  second reading:", json.dumps(p.get("second_read"))[:1500])
         for b, v in (p.get("statements") or {}).items():
             print(f"   {b}: PAT {v.get('PAT')} | Revenue {v.get('Revenue')}")
             for l in (p.get("lines") or {}).get(b, [])[:40]:
