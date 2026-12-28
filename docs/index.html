@@ -1854,8 +1854,8 @@ function groupMixHTML(d, ur, gr, up, gp){
     out.push(`<div class="gm-seg"><div class="gm-l"><b>Sales by business segment</b><span>from the segment note of the report filed ${esc(dateTxt(G.date)||"")}</span></div>
       <div class="gm-bar">${G.segs.map((x,i)=>x.rev>0?`<i style="flex:${(x.rev/T).toFixed(4)};background:${PAL[i%8]}" title="${esc(x.n)}: ${pfPct(x.rev/T,0)}"></i>`:"").join("")}</div>
       <div class="gm-k">${G.segs.map((x,i)=>`<span><i style="background:${PAL[i%8]}"></i>${esc(x.n)} <b>${pfPct(x.rev/T,0)}</b> · ${money(x.rev)}</span>`).join("")}</div></div>`); }
-  if(G.subs&&G.subs.length) out.push(`<div class="gm-subs"><div class="gm-l"><b>Subsidiaries</b><span>share held, from the report filed ${esc(dateTxt(G.date)||"")}</span></div>
-      <div class="gm-chips">${G.subs.map(x=>`<span>${esc(x.n)} <b>${fmt(x.pct,x.pct%1?2:0)}%</b></span>`).join("")}</div></div>`);
+  if(G.subs&&G.subs.length) out.push(`<div class="gm-subs"><div class="gm-l"><b>Subsidiaries</b><span>share held where the report gives it, from the report filed ${esc(dateTxt(G.date)||"")}</span></div>
+      <div class="gm-chips">${G.subs.map(x=>`<span>${esc(x.n)}${x.pct!=null?` <b>${fmt(x.pct,x.pct%1?2:0)}%</b>`:""}</span>`).join("")}</div></div>`);
   if(!out.length) return "";
   return `<div class="gm"><div class="fin-h"><b>Where the group's money comes from</b><small>the listed company's own share of group sales and profit, the business segments and the companies it owns</small></div>${out.join("")}
     <div class="small muted" style="margin-top:6px">Subsidiaries' share = group figure minus the listed company's own, after removing sales between group companies; dividends a subsidiary pays the parent can lift the parent's own profit.${G.url?` <a href="${esc(G.url)}" target="_blank" rel="noopener">Source report</a>`:""}</div></div>`;
