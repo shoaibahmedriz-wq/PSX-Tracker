@@ -1778,11 +1778,20 @@ function stmtLines(lines, pat, rev){
   }
   return null;
 }
+// the statement's revenue line, kept short enough to read at a glance in cards and summary tables
+function shortLab(t){
+  t=(t||"").replace(/\s+/g," ").trim();
+  let parts=t.split(/\s*\/\s*/); if(parts.length>2) t=parts[0]+" / "+parts[parts.length-1];      // mark-up / return / interest earned
+  const c=t.replace(/\s+(on|from|and related|related|with|for|of|in respect)\b.*$/i,"").replace(/\s*[-–,(].*$/,"").trim();
+  if(c.length>=6) t=c;
+  if(t.length>28){ t=t.slice(0,28).replace(/\s+\S*$/,"")+"…"; }
+  return t.charAt(0).toUpperCase()+t.slice(1);
+}
 function revLabel(d){
   const L=d&&d.results&&d.results[0], u=(d&&d.unc)||{}, p=(d&&d.psx)||{}, rev=p.sales??u.rev;
   const ls=L&&L.lines&&L.lines.Unconsolidated;
   if(ls&&rev>0){ for(const f of [1,1e-3,1e-6,1e3]){ const r=ls.find(r=>!r.ps&&[r.curQ,r.curCum].some(v=>v!=null&&Math.abs(v*f/rev-1)<0.003));
-    if(r&&/[a-z]{3}/.test(r.label)) return r.label.replace(/\s+/g," ").trim(); } }
+    if(r&&/[a-z]{3}/.test(r.label)) return shortLab(r.label); } }
   return /bank/i.test(d&&d.sector||"") ? "Mark-up / interest earned" : "Sales / income";
 }
 function finPanel(d){
