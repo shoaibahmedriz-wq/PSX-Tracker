@@ -1060,6 +1060,10 @@ def write_site_data(state, out_dir: Path):
         FILL = json.loads((Path(__file__).resolve().parent.parent / "data" / "fin_fill.json").read_text(encoding="utf-8"))
     except Exception:
         FILL = {}
+    try:                                   # subsidiaries and segment revenue read from groups' reports (scraper/group_info.py)
+        GROUP = json.loads((Path(__file__).resolve().parent.parent / "data" / "group_info.json").read_text(encoding="utf-8"))
+    except Exception:
+        GROUP = {}
     try:
         import fin_repair as _fr
     except Exception:
@@ -1270,6 +1274,7 @@ def write_site_data(state, out_dir: Path):
             "announcements": st.get("announcements") or [],
             "profile": st.get("profile") or {},
             "equityInfo": {k: (st.get("equity") or {}).get(k) for k in ("shares", "face_value", "free_float_pct", "free_float_shares")},
+            "groupInfo": ({k: GROUP[sym].get(k) for k in ("subs", "segs", "total", "date", "url", "period_end")} if (GROUP.get(sym) or {}).get("subs") or (GROUP.get(sym) or {}).get("segs") else None),
             "quote": st.get("quote") if _portal_mode() == "private" else None,
             "updated": st.get("updated"),
         }

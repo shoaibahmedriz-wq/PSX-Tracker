@@ -209,6 +209,10 @@ body{margin:0}
 .pf-k{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;background:var(--surface-2)} .pf-k span{font-size:12px;color:var(--ink-2);font-weight:600}
 .pf-k b{font-size:22px;font-variant-numeric:tabular-nums} .pf-k i{font-style:normal;font-size:11.5px;color:var(--ink-2)} .pf-k.good b{color:var(--up)} .pf-k.warn b{color:var(--down)}
 .pf-note{padding:10px 12px;border-radius:9px;margin-bottom:12px;font-size:13.5px;background:color-mix(in srgb,var(--up) 10%,transparent)} .pf-note.warn{background:color-mix(in srgb,#f59e0b 14%,transparent)}
+.gm{margin-top:16px} .gm>div{margin-top:10px} .gm-l{display:flex;gap:8px;align-items:baseline;margin-bottom:5px} .gm-l b{font-size:13px} .gm-l span{font-size:11.5px;color:var(--ink-2)}
+.gm-bar{display:flex;gap:2px;height:12px;border-radius:6px;overflow:hidden;background:var(--line)} .gm-bar i{display:block;min-width:3px} .gm-bar i.own,.gm-k i.own{background:var(--unc,#e0612a)} .gm-bar i.sub,.gm-k i.sub{background:var(--con,#1fa58a)}
+.gm-k{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:6px;font-size:12px;color:var(--ink-2)} .gm-k span{display:flex;align-items:center;gap:6px} .gm-k i{display:inline-block;width:10px;height:10px;border-radius:3px} .gm-k b{color:var(--ink)}
+.gm-chips{display:flex;flex-wrap:wrap;gap:6px} .gm-chips span{font-size:12px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface-2,#f6f7f9)} .gm-chips b{margin-left:4px}
 .pf-mix{margin:2px 0 16px} .pf-mix-h{font-size:12px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
 .pf-mix-bar{display:flex;gap:2px;height:14px;border-radius:7px;overflow:hidden} .pf-mix-bar i{display:block;min-width:3px}
 .pf-mix-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 22px;margin-top:10px;font-size:12.5px}
@@ -1834,7 +1838,27 @@ function finBoth(d){
   return `<div class="fin-h"><b>Company only vs group</b><small>${esc(per)} · company only = the listed company by itself · group = with its subsidiaries${g&&g.latest===L&&L.check==="relabelled"?" · group statement read by OCR, check the PDF":""}</small></div>
    <div style="overflow-x:auto"><table class="fin both"><thead><tr><th></th><th colspan="3" style="text-align:center;border-bottom:2px solid var(--unc)">Company only</th><th colspan="3" style="text-align:center;border-bottom:2px solid var(--con)">Group (consolidated)</th></tr>
    <tr><th></th><th>This period</th><th>Year before</th><th>Change</th><th>This period</th><th>Year before</th><th>Change</th></tr></thead><tbody>${body}</tbody></table></div>
-   ${Object.keys(cRows).length?share:groupNone(d)}`;
+   ${Object.keys(cRows).length?share:groupNone(d)}
+   ${groupMixHTML(d, (uRows.Revenue?uRows.Revenue[qk(uRows.Revenue)[0]]:null)??u.rev??p.sales, cRows.Revenue?cRows.Revenue[qk(cRows.Revenue)[0]]:null, uRows.PAT?.[qk(uRows.PAT)[0]]??u.pat, cRows.PAT?.[qk(cRows.PAT)[0]])}`;
+}
+// where a group's money comes from: the listed company itself vs its subsidiaries, business segments, subsidiaries held
+function groupMixHTML(d, ur, gr, up, gp){
+  const G=d.groupInfo||{}, out=[];
+  const split=(lab,a,b,what)=>{ if(!(a>0&&b>0)||a>b*1.02) return "";
+    const own=Math.min(1,a/b), sub=1-own;
+    return `<div class="gm-s"><div class="gm-l"><b>${lab}</b><span>${what}</span></div><div class="gm-bar"><i style="flex:${own.toFixed(4)}" class="own"></i>${sub>0.005?`<i style="flex:${sub.toFixed(4)}" class="sub"></i>`:""}</div>
+      <div class="gm-k"><span><i class="own"></i>${esc(d.sym)} itself <b>${pfPct(own,0)}</b> · ${money(a)}</span>${sub>0.005?`<span><i class="sub"></i>Subsidiaries &amp; other group businesses <b>${pfPct(sub,0)}</b> · ${money(b-a)}</span>`:""}</div></div>`; };
+  const s1=split("Group sales",ur,gr,"this period"), s2=up>0&&gp>0&&up<=gp*1.02?split("Group profit after tax",up,gp,"this period"):"";
+  if(s1||s2) out.push(s1+s2);
+  if(G.segs&&G.segs.length){ const T=G.total||G.segs.reduce((a,x)=>a+x.rev,0), PAL=["#2a6fdb","#e0612a","#1fa58a","#9b4dca","#d4a017","#d64570","#4a9fd8","#6b8e23"];
+    out.push(`<div class="gm-seg"><div class="gm-l"><b>Sales by business segment</b><span>from the segment note of the report filed ${esc(dateTxt(G.date)||"")}</span></div>
+      <div class="gm-bar">${G.segs.map((x,i)=>x.rev>0?`<i style="flex:${(x.rev/T).toFixed(4)};background:${PAL[i%8]}" title="${esc(x.n)}: ${pfPct(x.rev/T,0)}"></i>`:"").join("")}</div>
+      <div class="gm-k">${G.segs.map((x,i)=>`<span><i style="background:${PAL[i%8]}"></i>${esc(x.n)} <b>${pfPct(x.rev/T,0)}</b> · ${money(x.rev)}</span>`).join("")}</div></div>`); }
+  if(G.subs&&G.subs.length) out.push(`<div class="gm-subs"><div class="gm-l"><b>Subsidiaries</b><span>share held, from the report filed ${esc(dateTxt(G.date)||"")}</span></div>
+      <div class="gm-chips">${G.subs.map(x=>`<span>${esc(x.n)} <b>${fmt(x.pct,x.pct%1?2:0)}%</b></span>`).join("")}</div></div>`);
+  if(!out.length) return "";
+  return `<div class="gm"><div class="fin-h"><b>Where the group's money comes from</b><small>the listed company's own share of group sales and profit, the business segments and the companies it owns</small></div>${out.join("")}
+    <div class="small muted" style="margin-top:6px">Subsidiaries' share = group figure minus the listed company's own, after removing sales between group companies; dividends a subsidiary pays the parent can lift the parent's own profit.${G.url?` <a href="${esc(G.url)}" target="_blank" rel="noopener">Source report</a>`:""}</div></div>`;
 }
 /* ---------------- quick find (Ctrl+K or /) ---------------- */
 const RECENT_KEY="kse100.recent";
