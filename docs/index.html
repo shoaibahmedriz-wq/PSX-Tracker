@@ -1782,14 +1782,16 @@ function finBoth(d){
   const u=d.unc||{}, p=d.psx||{};
   let uRows=L&&(L.check==="verified")?rowsOf("Unconsolidated"):{};
   const cRows=g&&g.latest===L?rowsOf("Consolidated"):{};
-  if(L && !Object.keys(uRows).length && p.sales>0){
+  if(L && !Object.keys(uRows).length && (p.sales>0 || p.pat)){
     // the report's own statement differs from PSX on profit, but its middle lines are still usable when the statement
     // was read in the right columns: its sales equal PSX's, or (no sales line read) gross profit sits below PSX's sales
     const all=rowsOf("Unconsolidated"), R=all.Revenue, G=all["Gross profit"], rk=qk(R)[0], gk=qk(G)[0];
-    const f = R && R[rk]!=null ? [1,1e-3,1e-6,1e3].find(f=>Math.abs(R[rk]*f/p.sales-1)<0.01) : undefined;   // units not stated in some reports
-    const gpOk = !R && G && G[gk]!=null && G[gk]>0 && G[gk]<p.sales && (p.salesLY==null || G[qk(G)[1]]==null || G[qk(G)[1]]<p.salesLY);
+    const P_=all.PAT, pk=qk(P_)[0];
+    let f = R && R[rk]!=null ? [1,1e-3,1e-6,1e3].find(f=>Math.abs(R[rk]*f/p.sales-1)<0.01) : undefined;   // units not stated in some reports
+    if(f===undefined && P_ && pk==="curQ" && P_.curQ!=null && p.pat) f=[1,1e-3,1e-6,1e3].find(f=>Math.abs(P_.curQ*f/p.pat-1)<0.002);   // or its quarter profit is PSX's own figure
+    const gpOk = p.sales>0 && !R && G && G[gk]!=null && G[gk]>0 && G[gk]<p.sales && (p.salesLY==null || G[qk(G)[1]]==null || G[qk(G)[1]]<p.salesLY);
     const sc = r => f===1||f===undefined ? r : Object.fromEntries(Object.entries(r).map(([k,v])=>[k,typeof v==="number"&&k!=="item"?v*f:v]));
-    const sane = r => { const v=r[qk(r)[0]]; return v!=null && (!R || R[rk]==null || v===0 || Math.abs(v) >= Math.abs(R[rk])*1e-4) && Math.abs(v*(f||1)) <= p.sales*3; };   // a line read in another unit is dropped
+    const sane = r => { const v=r[qk(r)[0]]; return v!=null && (!R || R[rk]==null || v===0 || Math.abs(v) >= Math.abs(R[rk])*1e-4) && (!(p.sales>0) || Math.abs(v*(f||1)) <= p.sales*3); };   // a line read in another unit is dropped
     if(f!==undefined||gpOk) uRows=Object.fromEntries(["Gross profit","Operating profit","PBT"].filter(k=>all[k]&&sane(all[k])).map(k=>[k,sc(all[k])]));
   }
   const items=[["Revenue","Sales / income",money,u.rev??p.sales,u.revLY??p.salesLY],["Gross profit","Gross profit",money],["Operating profit","Operating profit",money],["PBT","Profit before tax",money],["PAT","Profit after tax",money,u.pat??p.pat,u.patLY??p.patLY],["EPS","EPS (Rs)",v=>v==null?"–":fmt(v,2),u.eps??p.eps,u.epsLY??p.epsLY]];

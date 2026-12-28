@@ -1060,8 +1060,14 @@ def write_site_data(state, out_dir: Path):
         FILL = json.loads((Path(__file__).resolve().parent.parent / "data" / "fin_fill.json").read_text(encoding="utf-8"))
     except Exception:
         FILL = {}
+    try:
+        import fin_repair as _fr
+    except Exception:
+        _fr = None
     for sym in order:
         st = comps.get(sym, {})
+        if _fr and st.get("history"):        # put right swapped tables or columns and misread digits before anything uses them
+            st = dict(st, history={u: (_fr.repair_doc(h, st)[0] if (h or {}).get("statements") else h) for u, h in st["history"].items()})
         hist = st.get("history", {})
         res = hist.get(st.get("latest_result_url") or "", {})
         g = st.get("grid") or {}
