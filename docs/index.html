@@ -265,7 +265,7 @@ html[data-theme="contrast"]{ --page:#ffffff; --surface:#ffffff; --surface-2:#f2f
 html[data-dark="1"]{color-scheme:dark} html[data-dark="0"]{color-scheme:light}
 html[data-dark="1"] .chg.i3.up,html[data-dark="1"] .chg.i3.down{color:#fff}
 html[data-dark="0"] .chg.i3.up{color:color-mix(in srgb,var(--up) 60%,#000)} html[data-dark="0"] .chg.i3.down{color:color-mix(in srgb,var(--down) 60%,#000)}
-html[data-dark="1"] header{background:color-mix(in srgb,var(--surface) 82%,transparent)}
+html[data-dark="1"] header{background:var(--surface)}
 html[data-dark="1"] .livebadge.stale{background:#3a2a10;color:#f5c451;border-color:#6b4f1a}
 body,header,.card,#newsPane,#mktPane,.tape{transition:background-color .5s ease,color .5s ease,border-color .5s ease}
 /* theme picker */
@@ -8176,6 +8176,7 @@ hlLoad(); setInterval(hlLoad, 2*60*1000);
 <script>
 document.addEventListener("click",e=>{ if(!e.target.closest(".navg")) document.querySelectorAll("#nav .navg.open").forEach(x=>x.classList.remove("open")); if(e.target.closest(".navm a")) document.querySelectorAll("#nav .navg").forEach(x=>x.classList.remove("open")); });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") document.querySelectorAll("#nav .navg.open").forEach(x=>x.classList.remove("open")); });
+document.addEventListener("keydown",e=>{ if(e.key!=="Escape") return; const d=$("#hlBg")||$("#dlvBg")||$("#alPx")?.closest(".unlock-bg"); if(d) d.remove(); });   // Esc closes every pop-up window
 // ＋ Create: the snapshot report and the social post in one place
 document.addEventListener("click",e=>{ if(!e.target.closest("#crBtn")) return; const old=$("#crMenu"); if(old){ old.remove(); return; }
   const m=document.createElement("div"); m.id="crMenu"; m.className="moremenu"; m.setAttribute("role","menu");
