@@ -735,35 +735,51 @@ def _issuers(rows, details):
 
 def _lines_for(p, cp):
     """Every statement line under the company's own wording, given the same unit, column order and basis
-    as the checked figures (found by matching a key figure in the raw and the checked statements)."""
+    as the checked figures. The raw statement is the one whose key figures (profit after tax first, then profit
+    before tax and revenue) ALL agree with the checked statement: a single matching line is not enough, since a
+    bank's group and company-only interest income can differ by a fraction of a percent."""
     raw, cal, L = p.get("statements") or {}, cp.get("statements") or {}, p.get("lines") or {}
     out = {}
     for b, items in cal.items():
         done = False
-        for rb in raw:
+        for rb in sorted(raw, key=lambda x: x != b):          # the same basis first
             if not L.get(rb):
                 continue
-            for it in ("PAT", "PBT", "Revenue"):
-                c, r = (items.get(it) or {}), (raw[rb].get(it) or {})
-                for f in (1, 1e-3, 1e-6, 1e3, 1e-9):
-                    for sw in (False, True):
+            keys = [it for it in ("PAT", "PBT", "Revenue") if items.get(it) and raw[rb].get(it)]
+            if not keys or ("PAT" in items and "PAT" not in keys):
+                continue
+            for f in (1, 1e-3, 1e-6, 1e3, 1e-9):
+                for sw in (False, True):
+                    def agrees(it):
+                        c, r = items[it], raw[rb][it]
                         a = (r.get("cur_cum"), r.get("cur_q")) if sw else (r.get("cur_q"), r.get("cur_cum"))
-                        tgt = (c.get("cur_q"), c.get("cur_cum"))
-                        pairs = [(x, y) for x, y in zip(a, tgt) if x is not None and y is not None]
-                        if pairs and all(abs(x * f - y) <= max(abs(y) * 0.002, 0.01) for x, y in pairs):
-                            def tf(l):
-                                g = 1 if l.get("ps") else f
-                                q, pq, cu, pc = l.get("cur_q"), l.get("prev_q"), l.get("cur_cum"), l.get("prev_cum")
-                                if sw:
-                                    q, pq, cu, pc = cu, pc, q, pq
-                                m = lambda v: None if v is None else v * g
-                                return {"label": l.get("label"), "ps": bool(l.get("ps")), "curQ": m(q), "prevQ": m(pq), "curCum": m(cu), "prevCum": m(pc)}
-                            out[b] = [tf(l) for l in L[rb]]
-                            done = True
-                            break
-                    if done: break
+                        pairs = [(x, y) for x, y in zip(a, (c.get("cur_q"), c.get("cur_cum"))) if x is not None and y is not None]
+                        return bool(pairs) and all(abs(x * f - y) <= max(abs(y) * 0.0005, 0.01) for x, y in pairs)
+                    if not all(agrees(it) for it in keys):
+                        continue
+                    # the printed lines must hold the same profit: guards against lines kept from the other statement
+                    pat = (items.get("PAT") or {})
+                    tgt = pat.get("cur_q") if pat.get("cur_q") is not None else pat.get("cur_cum")
+                    def tf(l):
+                        g = 1 if l.get("ps") else f
+                        q, pq, cu, pc = l.get("cur_q"), l.get("prev_q"), l.get("cur_cum"), l.get("prev_cum")
+                        if sw:
+                            q, pq, cu, pc = cu, pc, q, pq
+                        m = lambda v: None if v is None else v * g
+                        return {"label": l.get("label"), "ps": bool(l.get("ps")), "curQ": m(q), "prevQ": m(pq), "curCum": m(cu), "prevCum": m(pc)}
+                    ls = [tf(l) for l in L[rb]]
+                    if tgt is not None and not any(not l["ps"] and any(v is not None and abs(v - tgt) <= max(abs(tgt) * 0.0005, 0.01) for v in (l["curQ"], l["curCum"])) for l in ls):
+                        continue
+                    out[b] = ls
+                    done = True
+                    break
                 if done: break
             if done: break
+    # two bases with the very same printed lines: one statement read twice, so neither copy can be told apart
+    if len(out) == 2:
+        sig = lambda ls: tuple(round(l["curQ"] or l["curCum"] or 0, 3) for l in ls if not l["ps"])[:8]
+        if sig(out.get("Unconsolidated", [])) == sig(out.get("Consolidated", [])):
+            out.pop("Consolidated")
     return out
 
 

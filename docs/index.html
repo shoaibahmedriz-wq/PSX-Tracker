@@ -1744,24 +1744,34 @@ function finKpis(d){
 // the statement as the company prints it: its own line names, checked against the verified profit (and sales) figures
 const stKey = r => r && r.curQ!=null ? ["curQ","prevQ"] : ["curCum","prevCum"];
 const stNorm = t => (t||"").toLowerCase().replace(/\(|\)/g,"").replace(/[^a-z]+/g," ").trim();
+const ST_WORDS=new Set("income expenses expense administrative general finance financial cost costs profit loss losses before after taxation tax taxes sales revenue net gross other operating operations distribution selling marketing basic diluted earnings per share levy levies total comprehensive the period year quarter half nine months and of from on in for to charges gain gains markup mark up return interest earned expensed dividend dividends provision provisions reversal workers welfare fund participation share associates associate joint venture minimum differential current deferred prior turnover premium premiums claims underwriting result results rental investment investments fee fees commission exchange foreign remeasurement fair value impairment allowance credit write offs off written depreciation amortisation amortization contribution revenues services products goods sold manufacturing trading less rupees rs".split(" "));
 function stmtLines(lines, pat, rev){
   if(!lines || lines.length<3 || pat==null) return null;
   const near=(x,y)=>x!=null&&y!=null&&(y===0?Math.abs(x)<0.5:Math.abs(x/y-1)<0.003);
-  for(const f of [1,1e-3,1e-6,1e3]){
-    const ok=lines.some(r=>!r.ps&&(near(r.curQ*f,pat)||near(r.curCum*f,pat)));
-    if(!ok) continue;
-    if(rev>0 && !lines.some(r=>!r.ps&&(near(r.curQ*f,rev)||near(r.curCum*f,rev)))) continue;
+  for(const f of [1,1e-3,1e-6,1e3,1e6]){
+    let pk=lines.find(r=>!r.ps&&(near(r.curQ*f,pat)||near(r.curCum*f,pat))), flip=false;
+    if(!pk && pat<0){        // a loss whose brackets were lost in the PDF text: the same figure without its minus sign
+      pk=lines.find(r=>!r.ps&&/loss|\($/i.test(r.label||"")&&(near(r.curQ*f,-pat)||near(r.curCum*f,-pat)));
+      flip=!!pk;
+    }
+    if(!pk) continue;
+    const col=near(Math.abs(pk.curQ*f),Math.abs(pat))?"curQ":"curCum";
     const seen=new Set(), out=[];
     for(const r of lines){
       const lab=(r.label||"").replace(/\s+/g," ").replace(/^[~•|\-–\s]+/,"").replace(/(\s+(\(|il|ll|l|[~|:]))+$/,"").replace(/\s*[-–(]?\s*\(?Rupees\)?$/i,"").trim(), letters=lab.replace(/[^A-Za-z]/g,""), low=lab.replace(/[^a-z]/g,"").length;
-      const k=stNorm(lab), [a,b]=stKey(r);
+      const k=stNorm(lab), a=col, b=col==="curQ"?"prevQ":"prevCum";
       if(!k || letters.length<4 || seen.has(k)) continue;
-      if(low<letters.length*0.4 && !/^(PROFIT|LOSS|NET|TOTAL|EARNINGS|BASIC|TAX)/.test(lab)) continue;    // OCR noise and headings
-      if(!r.ps && Math.abs(r[a]||0)*f<0.05 && Math.abs(r[b]||0)*f<0.05) continue;
-      if(/^(note|rupees|restated|un-?audited)/i.test(lab)) continue;
+      if(low<letters.length*0.4){                 // capitals: a real line is made of statement words; OCR noise is not
+        const ws=lab.toLowerCase().match(/[a-z]+/g)||[], known=ws.filter(w=>ST_WORDS.has(w)).length;
+        if(known<ws.length*0.6) continue; }
+      if(!r.ps && !r[a] && !r[b]) continue;
+      if(!r.ps && r[a]!=null && Math.abs(r[a]*f)<1e-4 && Math.abs(pat)>1) continue;                          // a line read in another unit
+      if(/^(note|rupees|restated|un-?audited|condensed|interim|statement of)/i.test(lab)) continue;
       seen.add(k);
-      const sg=/\(\s*$/.test(r.label||"")&&r[a]>0?-1:1;                  // "(" left on the label: the figure was printed in brackets
-      out.push({lab, k, ps:r.ps, a:r[a]==null?null:r.ps?r[a]:r[a]*f*sg, b:r[b]==null?null:r.ps?r[b]:r[b]*f*sg});
+      // "(" left on the label: the first figure was printed in brackets; the others follow the row's own signs
+      let va=r[a], vb=r[b];
+      if((/\(\s*$/.test(r.label||"")||(flip&&/^(net\s+)?\(?loss\b/i.test(lab)))&&va>0){ const others=[r.prevQ,r.curCum,r.prevCum,r.curQ].filter(v=>v!=null&&v!==r[a]); va=-va; if(vb>0&&!others.some(v=>v<0)&&!flip) vb=-vb; }
+      out.push({lab, k, ps:r.ps, a:va==null?null:r.ps?va:va*f, b:vb==null?null:r.ps?vb:vb*f});
       if(r.ps && /dilut/i.test(lab)) break;
     }
     return out.length>=3?out:null;
