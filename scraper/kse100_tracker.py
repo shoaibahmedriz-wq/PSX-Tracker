@@ -1016,6 +1016,17 @@ def best_statements(text, global_unit, doc_layout="cum_only"):
             later = next((c for c in cands if c[0] > pos_u and key(c[1]) != uk), None)
             if later:
                 best["Consolidated"] = (later[4], later[1], later[2], later[3])
+    # the company's own "statement" without a profit line is a note or a contents page: with two full statements found,
+    # the first one in the report is the company's own and the other the group's
+    if whole_cons and "PAT" not in (best.get("Unconsolidated") or (0, {}))[1]:
+        distinct = []
+        for c in cands:
+            if all(key(c[1]) != key(d[1]) for d in distinct):
+                distinct.append(c)
+        if len(distinct) >= 2:
+            best["Unconsolidated"] = (distinct[0][4], distinct[0][1], distinct[0][2], distinct[0][3])
+            if "Consolidated" not in best or key(best["Consolidated"][1]) == key(distinct[0][1]):
+                best["Consolidated"] = (distinct[1][4], distinct[1][1], distinct[1][2], distinct[1][3])
     if "Unconsolidated" in best and "Consolidated" in best and key(best["Unconsolidated"][1]) == key(best["Consolidated"][1]):
         best.pop("Consolidated")                       # the same table read twice: no separate group figures
     if not best and not whole_cons:
@@ -1370,13 +1381,15 @@ def parse_report_pdf(data: bytes):
     head, pts = review_points(text)
     p["source"] = "report"
     scanned = sum(1 for t in pages if _unreadable(t))
-    if _n_items(p) < 3 or not pts or len(p.get("statements") or {}) < 2 and scanned >= 2:
+    own = (p.get("statements") or {}).get("Unconsolidated") or {}
+    if _n_items(p) < 3 or not pts or len(p.get("statements") or {}) < 2 and scanned >= 2 or ("PAT" not in own and scanned >= 1):
         # scanned report, or scanned statement pages inside a text report (often the group accounts): OCR them
         ocr_pages = ocr_report_pages(data, pages)
         if ocr_pages:
             otext = "\n".join(ocr_pages)
             op = parse_financial_text(otext, default_unit=detect_unit_factor(text))
-            better = (len(op.get("statements") or {}), _n_items(op)) > (len(p.get("statements") or {}), _n_items(p))
+            has_own = lambda x: "PAT" in ((x.get("statements") or {}).get("Unconsolidated") or {})
+            better = (has_own(op), len(op.get("statements") or {}), _n_items(op)) > (has_own(p), len(p.get("statements") or {}), _n_items(p))
             if better:
                 op["status"] += " (read by OCR)"
                 op["source"] = "report-OCR"
@@ -1402,6 +1415,8 @@ def _unreadable(t):
     if len(t) < 200:
         return True
     words = re.findall(r"[A-Za-z]{2,}", t)
+    if len(words) < len(t) / 40:                   # mostly symbols: a font without a character map
+        return True
     common = sum(1 for w in words if w.lower() in ("the", "and", "of", "to", "for", "in", "on", "profit", "loss", "tax", "total", "net", "income", "company", "period"))
     return len(words) > 30 and common < max(3, len(words) * 0.02)
 

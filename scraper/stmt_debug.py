@@ -68,7 +68,22 @@ def main():
                     for ln in [x for x in t.splitlines() if x.strip()][:40]:
                         print("     |", ln[:150])
                     break
+        print("  unreadable pages:", [i + 1 for i, t in enumerate(pages) if k._unreadable(t)][:40])
         p = k.parse_report_pdf(data)
+        if not ((p.get("statements") or {}).get("Unconsolidated") or {}).get("PAT"):
+            op = k.ocr_report_pages(data, pages)
+            for i, t in enumerate(op or []):
+                if k._unreadable(pages[i]) and re.search(r"before\s+tax", t, re.I):
+                    print(f"  -- OCR p{i+1}:")
+                    for ln in [x for x in t.splitlines() if x.strip()][:45]:
+                        print("     #", ln[:150])
+                    break
+            for i, t in enumerate(pages):
+                if not k._unreadable(t) and re.search(r"before\s+tax", t, re.I) and re.search(r"per\s+share", t, re.I) and len(k.NUM_RE.findall(t)) > 20:
+                    print(f"  -- text p{i+1} (has before tax + per share):")
+                    for ln in [x for x in t.splitlines() if x.strip()][:45]:
+                        print("     |", ln[:150])
+                    break
         print("  reader picked:", {b: sorted(v.keys()) for b, v in (p.get("statements") or {}).items()}, p.get("status"))
         for b, v in (p.get("statements") or {}).items():
             print(f"   {b}: PAT {v.get('PAT')} | Revenue {v.get('Revenue')}")
