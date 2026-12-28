@@ -969,7 +969,8 @@ def best_statements(text, global_unit, doc_layout="cum_only"):
         pre = m.group("pre")
         if re.search(r"other\s+comprehensive|changes\s+in\s+equity|cash\s+flow", pre + m.group(0), re.I):
             continue
-        if re.search(r"\b(in|to|through|from|of|on|the|its|recogni[sz]ed|charged|credited|routed)\s*$", pre, re.I):
+        pre2 = re.sub(r"(?:\b(?:statements?\s+of|condensed|interim|un-?\s?consolidated|consolidated|separate|standalone)\b|[\s(),-])+$", "", pre, flags=re.I)
+        if re.search(r"\b(in|to|through|from|of|on|the|its|recogni[sz]ed|charged|credited|routed|reclassified)\s*$", pre2, re.I):
             continue                                   # "... recognised in the statement of profit or loss": a sentence, not a title
         if UNCONS_WORD.search(pre):
             basis = "Unconsolidated"
