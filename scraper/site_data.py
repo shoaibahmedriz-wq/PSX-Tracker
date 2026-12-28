@@ -1194,6 +1194,13 @@ def write_site_data(state, out_dir: Path):
                         b["period"], b["cmpPeriod"] = (dpf["curQ"], dpf["prevQ"]) if b.get("figures") == "Quarter" else (dpf.get("curCum") or dpf["curQ"], dpf.get("prevCum") or dpf["prevQ"])
                 b["source"] = "PSX" if (b.get("figures") or "").startswith("PSX") else "Company report"
         unc, con, check = proofread(unc, con, check, g, psx_lbl, (st.get("equity") or {}).get("shares"))
+        _sh, _ = checked_shares(st, st.get("name") or "")
+        if con and con.get("eps") is not None and con.get("pat") and _sh and abs(con["pat"]) >= 0.5:
+            if not 0.5 <= con["eps"] * _sh / 1e6 / con["pat"] <= 2:
+                con = dict(con, eps=None, epsLY=None, epsYoY=None)      # a different EPS (e.g. year to date) was read
+        if con and con.get("epsLY") is not None and con.get("patLY") and _sh and abs(con["patLY"]) >= 0.5:
+            if not 0.5 <= con["epsLY"] * _sh / 1e6 / con["patLY"] <= 2:
+                con = dict(con, epsLY=None, epsYoY=None)
         if res and dp:
             kind_txt = {"quarter": "Quarter", "half year": "Half year", "nine months": "Nine months", "year": "Full year"}.get(res.get("period_kind") or "", "Period")
             report_period = f"{kind_txt} ended {dp['end']}"
@@ -1848,13 +1855,33 @@ def _ttm_from_report(st, fy, stm_pe, key, item):
     return av + cc - pc, months_label(end.year, end.month, 12)
 
 
+def implied_shares(st):
+    """Share count PSX's own figures imply (profit ÷ EPS), when the last few quarters agree with each other."""
+    v = [x["pat"] * 1e6 / x["eps"] for x in (st.get("series") or [])[-4:]
+         if x.get("pat") and x.get("eps") and abs(x["eps"]) >= 0.05 and abs(x["pat"]) >= 1 and x["pat"] * x["eps"] > 0]
+    if len(v) >= 2 and max(v) / min(v) <= 1.15:
+        return _median(v)
+    return None
+
+
+def checked_shares(st, name=""):
+    """The listed share count, unless PSX's profit and EPS clearly say otherwise (a stale or misread count)."""
+    sh = (st.get("equity") or {}).get("shares")
+    if _CLASS_RE.search(name or ""):
+        return sh, False                   # preference / non-voting lines share the issuer's results, not its count
+    imp = implied_shares(st)
+    if imp and (not sh or not 0.8 <= sh / imp <= 1.25):
+        return round(imp, -3), True
+    return sh, False
+
+
 def fundamentals(st, row, fy, labels, sector_pe, index_pe, stm_pe=None):
     import analysis as an
     series = st.get("series") or []
     q, eqp, ratios = st.get("quote") or {}, st.get("equity") or {}, st.get("ratios") or {}
     price = row.get("price") or (st.get("tech") or {}).get("close")
-    shares = eqp.get("shares")
-    mcap_full = (price * shares / 1e6) if price and shares else (eqp.get("mcap_000") / 1e3 if eqp.get("mcap_000") else None)
+    shares, sh_fixed = checked_shares(st, row.get("name") or "")
+    mcap_full = (price * shares / 1e6) if price and shares else (eqp.get("mcap_000") / 1e3 if eqp.get("mcap_000") and not sh_fixed else None)
     out = {"price": price, "mcapFull": mcap_full, "shares": shares, "freeFloatPct": eqp.get("free_float_pct"),
            "faceValue": eqp.get("face_value"), "pePsx": q.get("pe_ttm"), "chg1y": q.get("chg_1y"), "chgYtd": q.get("chg_ytd")}
     ttm_eps, last = an.ttm(series, "eps")
@@ -1875,6 +1902,14 @@ def fundamentals(st, row, fy, labels, sector_pe, index_pe, stm_pe=None):
             ttm_eps, ttm_pat, ttm_sales = e2, p2, s2 if ttm_sales is None else ttm_sales
             out["ttmPeriod"] = lab
             out["ttmMethod"] = "last full year + this year to date − same period last year"
+    if sh_fixed:
+        out["sharesNote"] = "worked out from PSX's profit and EPS (the listed count did not match them)"
+    if ttm_eps is not None and ttm_pat and shares and abs(ttm_pat) >= 1:
+        alt = ttm_pat * 1e6 / shares
+        if abs(alt) >= 0.01 and not 0.8 <= ttm_eps / alt <= 1.25:
+            # quarters published on different share counts (a bonus, merger or new holding company): restate on today's
+            ttm_eps = round(alt, 2)
+            out["ttmMethod"] = (out.get("ttmMethod") or "") + "; EPS restated as 12-month profit ÷ today's shares (the share count changed during the year)"
     out["ttmEps"], out["ttmPat"], out["ttmSales"] = ttm_eps, ttm_pat, ttm_sales
     out["peCalc"] = price / ttm_eps if price and ttm_eps and ttm_eps > 0 else None
     pe = out["pePsx"] if out["pePsx"] and out["pePsx"] > 0 else out["peCalc"]

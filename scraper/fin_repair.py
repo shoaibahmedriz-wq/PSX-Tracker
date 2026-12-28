@@ -123,6 +123,37 @@ def repair_doc(p, st):
                             l[col] = -v
                     notes.append(f"{b_} PAT {col}: sign put right ({v:,.3f} -> {-v:,.3f}; EPS is {e_})")
 
+    # 2b'. one column printed (or read) in a different unit: every line about 1,000× off the others
+    for b_, s_ in stm.items():
+        items = [k for k in ("Revenue", "Gross profit", "PBT", "PAT", "Taxation", "Finance cost", "Other income") if isinstance(s_.get(k), dict)]
+        base = "cur_q" if sum(1 for k in items if s_[k].get("cur_q")) >= 3 else "cur_cum"
+        for col in COLS:
+            if col == base:
+                continue
+            rs = [abs(s_[k][col] / s_[k][base]) for k in items if s_[k].get(col) and s_[k].get(base)]
+            if len(rs) < 3:
+                continue
+            for f in (1e3, 1e-3, 1e6, 1e-6):
+                if sum(1 / (3 * f) <= r <= 3 / f for r in rs) >= max(3, 0.8 * len(rs)):
+                    for k in s_:
+                        if k != "EPS" and isinstance(s_[k], dict) and s_[k].get(col) is not None:
+                            s_[k][col] = s_[k][col] * f
+                    for l in L.get(b_) or []:
+                        if not l.get("ps") and l.get(col) is not None:
+                            l[col] = l[col] * f
+                    notes.append(f"{b_} {col}: whole column rescaled ×{f:g} (read in a different unit)")
+                    break
+
+    # 2c. a revenue of exactly 0 beside real figures is an unread cell
+    for b_, s_ in stm.items():
+        rv = s_.get("Revenue") or {}
+        big = max([abs(rv.get(c_) or 0) for c_ in COLS] or [0])
+        for col in COLS:
+            gp_ = ((s_.get("Gross profit") or {}).get(col))
+            if rv.get(col) is not None and big > 0 and (rv[col] == 0 or abs(rv[col]) * 300 < big or (gp_ and gp_ > 0 and abs(rv[col]) < gp_ * 0.999)):
+                notes.append(f"{b_} Revenue {col}: {rv[col]} treated as not read")
+                rv[col] = None
+
     # 3. accounting identities, column by column
     def fix(b, item, col, new, why):
         it = stm[b].get(item)
@@ -176,6 +207,10 @@ def repair_doc(p, st):
                 # profit after tax = profit before tax + tax (tax charge or credit)
                 B, A = (s.get("PBT") or {}).get(col), (s.get("PAT") or {}).get(col)
                 T = tax.get(col) if tax else (s.get("Taxation") or {}).get(col)
+                if B is not None and A is not None and T is not None and B and A and (B > 0) != (A > 0) \
+                        and (eq(-B - abs(T), A) or eq(-B + abs(T), A)):
+                    fix(b, "PBT", col, -B, "sign put right: profit after tax − tax")
+                    B = -B
                 if B is not None and A is not None and T is not None:
                     if not (eq(B - abs(T), A) or eq(B + abs(T), A)):
                         tt = -abs(T) if B >= A else abs(T)
@@ -184,14 +219,21 @@ def repair_doc(p, st):
                             fix(b, "PBT", col, A - tt, "profit after tax + tax")
                         elif ca and not cb:
                             fix(b, "PAT", col, B + tt, "profit before tax − tax")
+                        elif ((B > 0 and A > B * 1.5) or (B < 0 < A and abs(A) > abs(B) * 0.5)) and abs(abs(A - B) - abs(T)) > max(abs(T) * 0.05, 6 * step):
+                            # profit after tax far above profit before tax with no tax credit to explain it: a wrong line
+                            s["PBT"][col] = None
+                            notes.append(f"{b} PBT {col}: {B:,.3f} blanked (cannot be below profit after tax {A:,.3f})")
             # cumulative revenue can never be below the quarter's
-            if kind in ("half year", "nine months"):
+            if kind in ("half year", "nine months", "year", "quarter"):
                 rv = s.get("Revenue") or {}
                 for q, cu in (("cur_q", "cur_cum"), ("prev_q", "prev_cum")):
                     if rv.get(q) and rv.get(cu) and 0 < rv[cu] < rv[q] * 0.999:
                         g, cc = (s.get("Gross profit") or {}).get(cu), (cos or {}).get(cu)
                         if g is not None and cc is not None and _ocr_close(rv[cu], g + abs(cc)):
                             fix(b, "Revenue", cu, g + abs(cc), "below the quarter; gross profit − cost of sales")
+                        elif _ ==1:
+                            notes.append(f"{b} Revenue {cu}: {rv[cu]:,.3f} blanked (below the quarter's {rv[q]:,.3f})")
+                            rv[cu] = None
 
         # 4. EPS: one share count, so EPS / profit is the same in every column
         el = next((l for l in lines if l.get("ps") and _EPS.search(l.get("label") or "")), None)
@@ -215,6 +257,19 @@ def repair_doc(p, st):
                         old = src[col]
                         src[col] = new if b == "Unconsolidated" else None
                         notes.append(f"{b} EPS {col}: {old} -> {src[col]} (out of line with profit)")
+        if b == "Unconsolidated":
+            ks = [x["eps"] / x["pat"] for x in (st.get("series") or [])[-4:] if x.get("eps") and x.get("pat") and abs(x["eps"]) >= 0.05 and x["eps"] * x["pat"] > 0]
+            if len(ks) >= 2 and max(ks) / min(ks) <= 1.15:
+                k = sorted(ks)[len(ks) // 2]
+                for src in [x for x in (el, s.get("EPS")) if x]:
+                    for col in COLS:
+                        e_, a_ = src.get(col), pat.get(col)
+                        if e_ is None or not a_:
+                            continue
+                        fits = [f for f in (1, 1e-3, 1e-6, 1e3) if 0.6 <= e_ / (a_ * f * k) <= 1.6]
+                        if not fits:
+                            notes.append(f"{b} EPS {col}: {e_} blanked (out of line with profit {a_:,.3f})")
+                            src[col] = None
         if el and isinstance(s.get("EPS"), dict):
             for col in COLS:          # the statement's EPS row takes the checked EPS line
                 if el.get(col) is not None:

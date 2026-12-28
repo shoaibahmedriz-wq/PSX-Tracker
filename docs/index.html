@@ -1781,7 +1781,11 @@ function finBoth(d){
   const qk=r=>r&&r.curQ!=null?["curQ","prevQ"]:["curCum","prevCum"];
   const u=d.unc||{}, p=d.psx||{};
   let uRows=L&&(L.check==="verified")?rowsOf("Unconsolidated"):{};
-  const cRows=g&&g.latest===L?rowsOf("Consolidated"):{};
+  let cRows=g&&g.latest===L?rowsOf("Consolidated"):{};
+  { const c=d.con||{}, P=cRows.PAT, R=cRows.Revenue, near=(x,y)=>x!=null&&y!=null&&y!==0&&Math.abs(x/y-1)<0.01;
+    const f=[1,1e-3,1e-6,1e3].find(f=>(P&&(near(P.curQ*f,c.pat)||near(P.curCum*f,c.pat)))||(R&&(near(R.curQ*f,c.rev)||near(R.curCum*f,c.rev))));
+    if(Object.keys(cRows).length&&f===undefined) cRows={};   // group lines are shown only when they agree with the checked group figures
+    else if(f&&f!==1) cRows=Object.fromEntries(Object.entries(cRows).map(([k,r])=>[k,k==="EPS"?r:Object.fromEntries(Object.entries(r).map(([kk,v])=>[kk,typeof v==="number"&&!kk.startsWith("yoy")?v*f:v]))])); }   // same unit as the checked figures
   if(L && !Object.keys(uRows).length && (p.sales>0 || p.pat)){
     // the report's own statement differs from PSX on profit, but its middle lines are still usable when the statement
     // was read in the right columns: its sales equal PSX's, or (no sales line read) gross profit sits below PSX's sales
