@@ -37,4 +37,10 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr >/dev/null
       - env:
           SHOW_HEADINGS: ${{ github.event.inputs.headings }}
+          FETCH_ONLY: "1"
         run: python scraper/stmt_debug.py store/data/state.json "${{ github.event.inputs.only }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pdfs
+          path: pdfs/
+          retention-days: 3

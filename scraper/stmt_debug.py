@@ -35,6 +35,11 @@ def main():
             continue
         try:
             data = http.get(d[0], binary=True, timeout=90)
+            Path("pdfs").mkdir(exist_ok=True)
+            (Path("pdfs") / f"{sym}.pdf").write_bytes(data)
+            if os.environ.get("FETCH_ONLY"):
+                print("  saved", len(data))
+                continue
             pages = k.pdf_pages(data, max_pages=k.MAX_REPORT_PAGES)
             pages = k.refine_statement_pages(data, pages)
         except Exception as e:
