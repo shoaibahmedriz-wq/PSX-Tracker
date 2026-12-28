@@ -1851,7 +1851,7 @@ function finGroupAnnual(g){
    ${row(esc(S.revLab||"Sales / income"),"sales",money)}${row("Profit after tax","pat",money)}${row("EPS (Rs)","eps",v=>v==null?"–":fmt(v,2))}</tbody></table></div>`;
 }
 // latest period: company only and group side by side
-function finBoth(d){
+function finBoth(d, brief){        // brief: the four-line summary only (search preview)
   const g=groupData(d), L=d.results?.[0];
   const pr=(L&&L.periods)||{}, rowsOf=b=>Object.fromEntries(((L&&L.rows||{})[b]||[]).map(x=>[x.item,x]));
   const qk=r=>r&&r.curQ!=null?["curQ","prevQ"]:["curCum","prevCum"];
@@ -1878,7 +1878,7 @@ function finBoth(d){
     const LS=(L&&L.lines)||{}, c=d.con||{};
     const us=stmtLines(LS.Unconsolidated, u.pat??p.pat, u.rev??p.sales);
     const cs=g&&g.latest===L?stmtLines(LS.Consolidated, c.pat, c.rev):null;
-    if(us){
+    if(us && !brief){
       const rows=us.map(r=>({...r})), at=new Map(rows.map((r,i)=>[r.k,i]));
       if(cs){ let last=-1; const ins=[];
         cs.forEach(r=>{ if(at.has(r.k)){ const i=at.get(r.k); rows[i].ca=r.a; rows[i].cb=r.b; last=i; } else ins.push([last,{lab:r.lab,k:r.k,ps:r.ps,ca:r.a,cb:r.b}]); });
@@ -1981,7 +1981,7 @@ function openPalette(){
     const px=PRIVATE()&&r.price!=null?` · <b>Rs ${fmt(r.price,2)}</b> ${chg(r.dayChg)}`:"";
     el.innerHTML=`<h2>${esc(d.name)} <span class="muted" style="font-weight:500">${esc(d.sym)}</span></h2>
       <div class="sub">${esc(d.sector||"")}${yearType(d)?` · ${esc(yearType(d))}`:""}${d.rank?` · rank ${d.rank} of ${d.rankOf}`:""}${px}<br>Latest: <b>${esc(fqLabel((d.unc||{}).period||d.psx?.latest, d.fyEnd)||"")}</b> ${esc(d.psx?.latest||"")}${d.announced?` · filed ${dateTxt(d.announced)}`:""}</div>
-      ${finKpis(d)}${finBoth(d)}${finQuarterly(d,4)}${finGroupQuarterly(groupData(d))}${finAnnual(d)}${finGroupAnnual(groupData(d))}
+      ${finKpis(d)}${finBoth(d,true)}${finQuarterly(d,4)}${finGroupQuarterly(groupData(d))}${finAnnual(d)}${finGroupAnnual(groupData(d))}
       <div class="acts"><button class="btn primary" data-open="fin">Open financials</button><button class="btn" data-open="summary">Summary</button><button class="btn" data-open="results">Full statements</button><button class="btn" data-open="why">Why it changed</button><button class="btn" id="palCopy">Copy figures</button>${d.pdf?`<a class="btn" href="${esc(d.pdf)}" target="_blank" rel="noopener">Report PDF</a>`:""}</div>`;
     el.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>go(d.sym,b.dataset.open));
     $("#palCopy").onclick=()=>copyFin(d,$("#palCopy"));
