@@ -1,0 +1,34 @@
+name: Statement reader check (debug)
+
+# Prints what the statement reader sees in given companies' latest reports. Public report text only.
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Symbols, comma separated"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+      - uses: actions/checkout@v5
+        with:
+          ref: store
+          path: store
+          fetch-depth: 1
+          sparse-checkout: |
+            data/state.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - run: python scraper/stmt_debug.py store/data/state.json "${{ github.event.inputs.only }}"
