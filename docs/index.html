@@ -207,6 +207,8 @@ body{margin:0}
 .vchip.warn{border-color:#e0a030;color:#b26a00;background:color-mix(in srgb,#e0a030 10%,transparent)}
 .vchip.na{color:var(--ink-2)}
 .vwarn{color:#b26a00;cursor:help;font-size:12px}
+.vfix{color:var(--accent,#2563eb);cursor:help;font-size:12px}
+.vchip.fix{border-color:color-mix(in srgb,var(--accent,#2563eb) 45%,transparent);color:var(--accent,#2563eb)}
 /* statement as printed */
 table.fin.st tr.tot td{font-weight:650}
 table.fin.st td:first-child{max-width:340px;white-space:normal}
@@ -1779,7 +1781,7 @@ function stmtLines(lines, pat, rev){
       // "(" left on the label: the first figure was printed in brackets; the others follow the row's own signs
       let va=r[a], vb=r[b];
       if((/\(\s*$/.test(r.label||"")||(flip&&/^(net\s+)?\(?loss\b/i.test(lab)))&&va>0){ const others=[r.prevQ,r.curCum,r.prevCum,r.curQ].filter(v=>v!=null&&v!==r[a]); va=-va; if(vb>0&&!others.some(v=>v<0)&&!flip) vb=-vb; }
-      out.push({lab, k, ps:r.ps, a:va==null?null:r.ps?va:va*f, b:vb==null?null:r.ps?vb:vb*f, v:r.v, r2:r.r2});
+      out.push({lab, k, ps:r.ps, a:va==null?null:r.ps?va:va*f, b:vb==null?null:r.ps?vb:vb*f, v:r.v, r2:r.r2, fx:r.fx});
       if(r.ps && /dilut/i.test(lab)) break;
     }
     return out.length>=3?out:null;
@@ -1818,6 +1820,7 @@ function verifyStrip(d){
   if(!v.second || !Object.keys(v.second).length) chip("na","Second reading pending","The statement pages will be read a second, independent way as reports are re-read.");
   else { const S2=Object.values(v.second), ag=S2.reduce((a,x)=>a+x.agree,0), df=S2.flatMap(x=>x.differ);
     chip(df.length?"warn":"ok", df.length?`Second reading differs on ${df.length}`:`Second reading agrees (${ag})`, df.length?`Read again from ${v.secondHow||"the page images"}, these differ: `+df.join("; "):`Read again from ${v.secondHow||"the page images"}: ${ag} figures came out the same.`); }
+  if(v.fixed&&v.fixed.length) chips.push(`<span class="vchip fix" title="${esc(v.fixed.map(x=>`${x.label}: read as ${fmt(x.was,2)}, corrected to ${fmt(x.now,2)} because ${x.why}`).join("\n"))}">✎ ${v.fixed.length} figure${v.fixed.length>1?"s":""} corrected</span>`);
   return `<div class="vstrip"><b class="${warn?"warn":"ok"}">${warn?`⚠ ${warn} check${warn>1?"s":""} need${warn>1?"":"s"} a look`:`✓ Figures checked`}</b>${chips.join("")}</div>`;
 }
 function finPanel(d){
@@ -1916,7 +1919,7 @@ function finBoth(d, brief){        // brief: the four-line summary only (search 
     if(us && !brief){
       const rows=us.map(r=>({...r})), at=new Map(rows.map((r,i)=>[r.k,i]));
       if(cs){ let last=-1; const ins=[];
-        cs.forEach(r=>{ if(at.has(r.k)){ const i=at.get(r.k); rows[i].ca=r.a; rows[i].cb=r.b; rows[i].cv=r.v; rows[i].cr2=r.r2; last=i; } else ins.push([last,{lab:r.lab,k:r.k,ps:r.ps,ca:r.a,cb:r.b,cv:r.v,cr2:r.r2}]); });
+        cs.forEach(r=>{ if(at.has(r.k)){ const i=at.get(r.k); rows[i].ca=r.a; rows[i].cb=r.b; rows[i].cv=r.v; rows[i].cr2=r.r2; rows[i].cfx=r.fx; last=i; } else ins.push([last,{lab:r.lab,k:r.k,ps:r.ps,ca:r.a,cb:r.b,cv:r.v,cr2:r.r2,cfx:r.fx}]); });
         ins.reverse().forEach(([i,r])=>rows.splice(i+1,0,r)); }
       let gl=!!cs;
       if(!cs && Object.keys(cRows).length){        // group statement not readable line by line: its checked key figures on the matching lines
@@ -1928,7 +1931,9 @@ function finBoth(d, brief){        // brief: the four-line summary only (search 
       const tot=lab=>/^(net |total|profit|loss|\(loss\)|earnings|basic)/i.test(lab);
       const cellS=(r,a,b)=>a==null&&b==null?'<td></td><td></td><td></td>':`<td>${fm(r,a)}</td><td class="muted">${fm(r,b)}</td><td${gcol(a,b)}>${gtxt(a,b)}</td>`;
       const mk=r=>{ const t=[]; if(r.v===0||r.cv===0) t.push("this total does not equal the lines above it, so a line may be missing or misread"); if(r.r2===0||r.cr2===0) t.push("a second reading of the page gave a different figure");
-        return t.length?` <span class="vwarn" title="Check: ${esc(t.join("; "))}">⚠</span>`:""; };
+        const why={sum:"the statement's total only adds up with it (one digit was misread)",lastyear:"it matches last year's own figure (the PDF reading slipped)",second:"a second reading of the page gave it and the total then adds up",psx:"PSX publishes this figure for the same period and the profit already matches"};
+        const fx=[r.fx,r.cfx].filter(Boolean).map(x=>`read from the PDF as ${r.ps?fmt(x.was,2):money(x.was)}, corrected because ${why[x.why]||"a check proved it"}`);
+        return (fx.length?` <span class="vfix" title="${esc(fx.join("; "))}">✎</span>`:"")+(t.length?` <span class="vwarn" title="Check: ${esc(t.join("; "))}">⚠</span>`:""); };
       const bodyS=rows.map(r=>`<tr${tot(r.lab)?' class="tot"':''}><td>${esc(r.lab)}${mk(r)}</td>${cellS(r,r.a,r.b)}${gl?cellS(r,r.ca,r.cb):''}</tr>`).join("");
       const per=pr.curQ?`${pr.curQ} vs ${pr.prevQ||"a year earlier"}`:(u.period?`${u.period} vs ${u.cmpPeriod||"a year earlier"}`:"");
       const patU=u.pat??p.pat, patG=gl?c.pat:null;

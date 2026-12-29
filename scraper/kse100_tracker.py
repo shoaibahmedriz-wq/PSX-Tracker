@@ -1368,10 +1368,13 @@ def _stm_gap(h):
             return True
     if h.get("stm_v", 1) < 10 and "second_read" not in h:   # v10: every statement read a second way to confirm it
         return True
+    if h.get("stm_v", 1) < 11 and any(isinstance(v, dict) and v.get("lines_differ") and "lines_vals" not in v
+                                      for v in (h.get("second_read") or {}).values()):
+        return True                                       # v11: keep the second reading's figures where they differ
     return False
 
 
-STM_VERSION = 10   # 10: second, independent reading of the statement pages; 9: 9: titles inside sentences skipped, spreads read in halves, unreadable text layers OCR'd; 8: 8: two-page spreads split at their true width; 7: 7: every statement line kept under the company's own wording; 6: 6: two statements side by side detected on any page; 5: 5: latest period date wins, "revenue reserve" is not revenue; 4: figures split by stray spaces rejoined, side-by-side pages, OCR of scanned statement pages; 3: 3: group headings from section title lines (2: line above), column order checked against size
+STM_VERSION = 11   # 11: second reading keeps its own figures where the readings differ; 10: 10: second, independent reading of the statement pages; 9: 9: titles inside sentences skipped, spreads read in halves, unreadable text layers OCR'd; 8: 8: two-page spreads split at their true width; 7: 7: every statement line kept under the company's own wording; 6: 6: two statements side by side detected on any page; 5: 5: latest period date wins, "revenue reserve" is not revenue; 4: figures split by stray spaces rejoined, side-by-side pages, OCR of scanned statement pages; 3: 3: group headings from section title lines (2: line above), column order checked against size
 
 
 def parse_report_pdf(data: bytes):
@@ -1479,7 +1482,7 @@ def second_read(data: bytes, pages, p, ocr_pages=None):
                    "second": oitems[it].get("cur_q") if oitems[it].get("cur_q") is not None else oitems[it].get("cur_cum")}
                   for it, v in items.items() if it in oitems and it not in agree]
         ol = {norm(l.get("label")): l for l in olines.get(ob) or []}
-        la, ld = 0, []
+        la, ld, lv = 0, [], {}
         for l in lines.get(b) or []:
             m = ol.get(norm(l.get("label")))
             if not m:
@@ -1491,7 +1494,8 @@ def second_read(data: bytes, pages, p, ocr_pages=None):
                 la += 1
             else:
                 ld.append(l.get("label"))
-        out[b] = {"agree": agree, "differ": differ, "lines_agree": la, "lines_differ": ld[:20]}
+                lv[norm(l.get("label"))] = {c: m.get(c) for c in ("cur_q", "prev_q", "cur_cum", "prev_cum")}
+        out[b] = {"agree": agree, "differ": differ, "lines_agree": la, "lines_differ": ld[:20], "lines_vals": dict(list(lv.items())[:20])}
     return out if any(k in out for k in stm) else None
 
 

@@ -131,6 +131,175 @@ def last_year(results, basis="Unconsolidated", quarterly=None):
     return {"checked": checked, "match": match, "diff": diff[:6], "src": src} if checked else None
 
 
+
+# --------------------------------------------------------------------------- corrections a check can prove
+def _scale(lines, col):
+    """Multiplier that turns the stored Rs-million figures back into the integers printed on the page."""
+    vals = [abs(l[col]) for l in lines if l.get(col) and not l.get("ps")]
+    for k in (1e3, 1e6, 1.0):
+        if vals and all(abs(v * k - round(v * k)) < 0.02 for v in vals):
+            return k
+    return None
+
+
+def _one_slip(a, b):
+    """True when integer b is integer a with one character misread: one digit changed, two neighbours
+    swapped, or one digit dropped or doubled."""
+    sa, sb = str(int(round(abs(a)))), str(int(round(abs(b))))
+    if sa == sb:
+        return False
+    if len(sa) == len(sb):
+        d = [i for i in range(len(sa)) if sa[i] != sb[i]]
+        return len(d) == 1 or (len(d) == 2 and d[1] == d[0] + 1 and sa[d[0]] == sb[d[1]] and sa[d[1]] == sb[d[0]])
+    if abs(len(sa) - len(sb)) == 1:
+        lo, hi = (sa, sb) if len(sa) < len(sb) else (sb, sa)
+        return any(hi[:i] + hi[i + 1:] == lo for i in range(len(hi)))
+    return False
+
+
+def fix_slips(lines):
+    """Where a subtotal does not add up and exactly one figure, changed by a single misread digit, makes it
+    add up, correct that figure. Several possible corrections, or none, leave the statement as read."""
+    from itertools import product
+    if not lines:
+        return []
+    cur, _ = _col(lines)
+    k = _scale(lines, cur)
+    if not k:
+        return []
+    done = []
+    block, members, run, run2 = [], [], None, None
+    for l in lines:
+        if l.get("ps") or l.get(cur) is None:
+            continue
+        v = l[cur]
+        if TOTAL_RE.match(l.get("label") or "") and block:
+            if l.get("v") == 0 and len(block) <= 9:
+                sols = set()
+                bases = [0.0] if run is None else [0.0, abs(run), -abs(run)]
+                if run is not None and run2 is not None:
+                    bases += [abs(run2) - abs(run), abs(run2) + abs(run)]
+                mags = [abs(x) for x in block]
+                for base in bases:
+                    for signs in product((1, -1), repeat=len(mags)):
+                        S = base + sum(sg * m for sg, m in zip(signs, mags))
+                        for tgt in (abs(v), -abs(v)):
+                            for i, (sg, m) in enumerate(zip(signs, mags)):
+                                need = m + sg * (tgt - S)            # what line i must be for the sum to work
+                                if need > 0 and _one_slip(m * k, need * k):
+                                    sols.add((i, round(need * k)))
+                        if _one_slip(abs(v) * k, abs(S) * k):      # or the subtotal itself was misread
+                            sols.add((-1, round(abs(S) * k)))
+                if len(sols) == 1:
+                    i, newk = sols.pop()
+                    tgt_line = l if i == -1 else members[i]
+                    old = tgt_line[cur]
+                    new = (newk / k) * (1 if old >= 0 else -1)
+                    tgt_line["fx"] = {"col": cur, "was": old, "why": "sum"}
+                    tgt_line[cur] = new
+                    l["v"] = 1
+                    done.append({"label": tgt_line.get("label"), "was": old, "now": new, "why": "the statement's total only adds up with it"})
+            run2, run, block, members = run, v, [], []
+        elif TOTAL_RE.match(l.get("label") or ""):
+            run2, run, block, members = run, v, [], []
+        else:
+            block.append(v)
+            members.append(l)
+    return done
+
+
+def fix_last_year(results, ly, quarterly):
+    """Correct the year-before figures of the latest report where they differ from the earlier record by a
+    misread (one digit, a lost minus sign or a unit): a real restatement differs in other ways and stays."""
+    if not ly or not ly.get("diff") or not results:
+        return []
+    lat = results[0]
+    rows = {r["item"]: r for r in (lat.get("rows") or {}).get("Unconsolidated") or []}
+    lines = (lat.get("lines") or {}).get("Unconsolidated") or []
+    done, keep = [], []
+    for d in ly["diff"]:
+        now, then = d["now"], d["then"]
+        slip = (abs(now + then) <= max(abs(then) * 0.002, 0.01)                                       # sign lost
+                or any(abs(now * f - then) <= max(abs(then) * 0.002, 0.005) for f in (1e3, 1e-3, 1e6, 1e-6, 10, 0.1, 100, 0.01))  # unit
+                or (_one_slip(now * 1000, then * 1000) if d["item"] != "EPS" else _one_slip(now * 100, then * 100)))
+        if not slip:
+            keep.append(d)
+            continue
+        r = rows.get(d["item"])
+        pc = "prevQ" if r and r.get("prevQ") is not None and abs(r["prevQ"] - now) < 1e-9 else "prevCum"
+        if r:
+            r[pc] = then
+        for l in lines:                                   # the same figure on the printed statement
+            for c in ("prevQ", "prevCum"):
+                if l.get(c) is not None and abs(l[c] - now) <= max(abs(now) * 1e-6, 1e-9) and bool(l.get("ps")) == (d["item"] == "EPS"):
+                    l["fx"] = {"col": c, "was": l[c], "why": "lastyear"}
+                    l[c] = then
+        done.append({"label": {"PAT": "Profit after tax", "Revenue": "Sales", "PBT": "Profit before tax"}.get(d["item"], d["item"]) + " (year before)",
+                     "was": now, "now": then, "why": "it matches " + (ly.get("src") or "the earlier record")})
+    if done:
+        ly["diff"], ly["match"] = keep, ly["checked"] - len(keep)
+        ly["fixed"] = len(done)
+    return done
+
+
+def fix_second(lines, sr_basis, psx_ok):
+    """Where the two readings disagree on a line, take the second reading's figure when it makes a subtotal
+    that did not add up add up; otherwise keep the first reading and leave the line flagged."""
+    if not lines:
+        return []
+    done = []
+    for l in lines:
+        alt = l.get("alt")
+        if not alt or l.get("vs") == 1 or l.get("v") == 1:
+            continue
+        for c, nv in alt.items():
+            if nv is None or l.get(c) is None or abs(nv - l[c]) <= max(abs(l[c]) * 0.0005, 0.0015):
+                continue
+            old = l[c]
+            l[c] = nv
+            ok, n, _ = totals([dict(x) for x in lines])
+            l[c] = old
+            ok0, _, _ = totals([dict(x) for x in lines])
+            if ok > ok0:
+                l["fx"] = {"col": c, "was": old, "why": "second"}
+                l[c] = nv
+                done.append({"label": l.get("label"), "was": old, "now": nv, "why": "the second reading gave it and the statement's total then adds up"})
+    return done
+
+
+def fix_eps(lines, detail, psx_ok):
+    """Earnings per share on the company's own statement must equal PSX's figure for the same period when the
+    profit already matches PSX: a different EPS there is a misread (a dropped decimal point, a lost minus)."""
+    if not psx_ok or not lines:
+        return []
+    u, p, q = detail.get("unc") or {}, detail.get("psx") or {}, detail.get("quarterly") or {}
+    res = (detail.get("results") or [{}])[0]
+    per = res.get("periods") or {}
+    cur = u.get("eps") if u.get("eps") is not None else p.get("eps")
+    prev = None
+    if per.get("prevQ") in (q.get("months") or []):
+        i = q["months"].index(per["prevQ"])
+        if not (q.get("derived") or [False] * 99)[i]:
+            prev = (q.get("eps") or [None] * 99)[i]
+    col, pcol = _col(lines)
+    if col != "curQ":
+        return []                                         # PSX's EPS is per quarter
+    done = []
+    for l in lines:
+        if not l.get("ps") or "dilut" in (l.get("label") or "").lower() and any(x.get("ps") and x is not l and "basic" in (x.get("label") or "").lower() for x in lines):
+            continue
+        for c, want in ((col, cur), (pcol, prev)):
+            if want is None or l.get(c) is None or abs(l[c] - want) <= 0.011:
+                continue
+            pat = u.get("pat") if c == col else None
+            if pat is not None and want * pat < 0:
+                continue                                  # PSX's EPS has the wrong sign for the profit: trust neither
+            l["fx"] = {"col": c, "was": l[c], "why": "psx"}
+            done.append({"label": (l.get("label") or "EPS") + (" (year before)" if c == pcol else ""), "was": l[c], "now": want,
+                         "why": "PSX publishes this figure for the same period and the profit already matches"})
+            l[c] = want
+    return done
+
 def company(detail, raw_latest, psx_ok):
     """The verification summary for one company, from its latest report (and marks on its statement lines)."""
     res = detail.get("results") or []
@@ -138,14 +307,24 @@ def company(detail, raw_latest, psx_ok):
     if not res:
         return out
     L = res[0].get("lines") or {}
+    sr = (raw_latest or {}).get("second_read") if raw_latest else None
+    fixed = []
+    for b, ls in L.items():
+        totals(ls)
+        fixed += fix_slips(ls)
+        if b == "Unconsolidated":
+            fixed += fix_eps(ls, detail, psx_ok)
+        fixed += fix_second(ls, None, psx_ok)
     t = {}
     for b, ls in L.items():
         ok, n, bad = totals(ls)
         if n:
             t[b] = {"ok": ok, "n": n, "bad": bad[:8]}
     out["totals"] = t or None
-    out["lastYear"] = last_year(res, quarterly=detail.get("quarterly"))
-    sr = (raw_latest or {}).get("second_read") if raw_latest else None
+    ly = last_year(res, quarterly=detail.get("quarterly"))
+    fixed += fix_last_year(res, ly, detail.get("quarterly"))
+    out["lastYear"] = ly
+    out["fixed"] = fixed[:20] or None
     if sr:
         norm = lambda x: re.sub(r"[^a-z]+", " ", (x or "").lower()).strip()
         out["second"], out["secondHow"] = {}, sr.get("how")

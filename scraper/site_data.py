@@ -769,6 +769,15 @@ def _lines_for(p, cp):
                         m = lambda v: None if v is None else v * g
                         return {"label": l.get("label"), "ps": bool(l.get("ps")), "curQ": m(q), "prevQ": m(pq), "curCum": m(cu), "prevCum": m(pc)}
                     ls = [tf(l) for l in L[rb]]
+                    # the second reading's own figures for lines it read differently, on the same scale
+                    sv = (((p.get("second_read") or {}).get(rb) or {}).get("lines_vals") or {})
+                    if sv:
+                        nrm = lambda t: re.sub(r"[^a-z]+", " ", (t or "").lower()).strip()
+                        for x, raw_l in zip(ls, L[rb]):
+                            alt = sv.get(nrm(raw_l.get("label")))
+                            if alt:
+                                t2 = tf({**alt, "label": raw_l.get("label"), "ps": raw_l.get("ps")})
+                                x["alt"] = {c: t2[c] for c in ("curQ", "prevQ", "curCum", "prevCum") if t2.get(c) is not None}
                     if tgt is not None and not any(not l["ps"] and any(v is not None and abs(v - tgt) <= max(abs(tgt) * 0.0005, 0.01) for v in (l["curQ"], l["curCum"])) for l in ls):
                         continue
                     out[b] = ls
