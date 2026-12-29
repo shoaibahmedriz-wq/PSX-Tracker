@@ -1802,7 +1802,9 @@ function revLabel(d){
   const ls=L&&L.lines&&L.lines.Unconsolidated;
   if(ls&&rev>0){ for(const f of [1,1e-3,1e-6,1e3]){ const r=ls.find(r=>!r.ps&&[r.curQ,r.curCum].some(v=>v!=null&&Math.abs(v*f/rev-1)<0.003));
     if(r&&/[a-z]{3}/.test(r.label)) return shortLab(r.label); } }
-  return /bank/i.test(d&&d.sector||"") ? "Mark-up / interest earned" : "Sales / income";
+  const ls2=L&&L.lines&&L.lines.Unconsolidated, top=(ls2||[]).find(r=>!r.ps&&/^(total\s+revenue|net\s+revenue|revenue|net\s+sales|sales|turnover|total\s+income|gross\s+revenue)\b/i.test(r.label||""));
+  if(top) return shortLab(top.label);                       // no PSX sales figure: the statement's own top line
+  return /commercial\s+banks?/i.test(d&&d.sector||"") ? "Mark-up / interest earned" : "Sales / income";
 }
 // how far each figure is confirmed: PSX, the statement's own totals, last year's figures, a second reading
 function verifyStrip(d){
@@ -1947,10 +1949,22 @@ function finBoth(d, brief){        // brief: the four-line summary only (search 
   }
   const items=[["Revenue",esc(revLabel(d)),money,u.rev??p.sales,u.revLY??p.salesLY],["Gross profit","Gross profit",money],["Operating profit","Operating profit",money],["PBT","Profit before tax",money],["PAT","Profit after tax",money,u.pat??p.pat,u.patLY??p.patLY],["EPS","EPS (Rs)",v=>v==null?"–":fmt(v,2),u.eps??p.eps,u.epsLY??p.epsLY]];
   const cell=(a,b,fm)=>`<td>${fm(a)}</td><td class="muted">${fm(b)}</td><td${gcol(a,b)}>${gtxt(a,b)}</td>`;
+  // the summary keeps the company's own wording: each row is named after the statement line it comes from
+  const LSu=(L&&L.lines)||{}, cO=d.con||{};
+  const sU=stmtLines(LSu.Unconsolidated, u.pat??p.pat, u.rev??p.sales)||[], sC=(g&&g.latest===L?stmtLines(LSu.Consolidated, cO.pat, cO.rev):null)||[];
+  const PICK={Revenue:/^(total\s+revenue|net\s+revenue|revenue|net\s+sales|sales|turnover|total\s+income|net\s+premium|mark-?up|profit\s*\/\s*return\s+earned)/i,"Gross profit":/^gross\s+(profit|loss)/i,"Operating profit":/^(operating\s+(profit|loss)|profit\s+from\s+operations|\(loss\)\s*\/\s*profit\s+from\s+operations)/i};
+  const near=(x,y)=>x!=null&&y!=null&&Math.abs(x-y)<=Math.max(Math.abs(y)*0.002,0.011);
+  const named=(st,v,k)=>{ const r=(v!=null&&st.find(r=>!!r.ps===(k==="EPS")&&near(r.a,v)))||(PICK[k]&&st.find(r=>!r.ps&&PICK[k].test(r.lab))); return r||null; };
   const body=items.map(([k,lab,fm,fa,fb])=>{
-    const ur=uRows[k], [a1,b1]=qk(ur), ua=ur?ur[a1]:fa, ub=ur?ur[b1]:fb;
+    const ur=uRows[k], [a1,b1]=qk(ur); let ua=ur?ur[a1]:fa, ub=ur?ur[b1]:fb;
     const cr=cRows[k], [a2,b2]=qk(cr), ca=cr?cr[a2]:null, cb=cr?cr[b2]:null;
+    const lu=named(sU,ua,k), lc=named(sC,ca,k);
+    if(ua==null&&lu&&PICK[k]){ ua=lu.a; ub=lu.b; }            // a line the summary figures missed, read from the statement
     if(ua==null&&ca==null) return "";
+    const nm=lu||lc;
+    if(nm){ let t=nm.lab.replace(/\s*[-–]\s*(basic|diluted).*$/i,"").replace(/\s*\((rupees|rs\.?)\)\s*$/i,"").trim();
+      if(t===t.toUpperCase()) t=t.charAt(0)+t.slice(1).toLowerCase();               // capitals as printed: sentence case
+      lab=esc(k==="Revenue"||t.length>40?shortLab(t):t)+(k==="EPS"?" (Rs)":""); }
     return `<tr><td>${lab}</td>${cell(ua,ub,fm)}${cr?cell(ca,cb,fm):'<td colspan="3" class="muted small" style="text-align:center">–</td>'}</tr>`;}).join("");
   const per=pr.curQ?`${pr.curQ} vs ${pr.prevQ||"a year earlier"}`:(u.period?`${u.period} vs ${u.cmpPeriod||"a year earlier"}`:"");
   const share=(()=>{ const up=uRows.PAT?.[qk(uRows.PAT)[0]]??u.pat, gp=cRows.PAT?.[qk(cRows.PAT)[0]]; return up!=null&&gp!=null&&gp>0&&up>0?`<div class="small muted" style="margin-top:6px">The parent company earned <b>${fmt(up/gp*100,0)}%</b> of group profit this period; subsidiaries and associates made up the rest${up>gp?" (they lost money overall)":""}.</div>`:""; })();

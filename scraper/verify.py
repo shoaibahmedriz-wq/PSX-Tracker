@@ -300,6 +300,51 @@ def fix_eps(lines, detail, psx_ok):
             l[c] = want
     return done
 
+
+def fill_between(lines):
+    """A single line between two subtotals is fixed by them: profit before tax less profit after tax is the tax.
+    Where that line is missing, or does not match in some column (often a figure read into the wrong column),
+    put in the figure the two subtotals prove."""
+    rows = [l for l in lines if not l.get("ps")]
+    done = []
+    for i in range(1, len(rows) - 1):
+        a, m, b = rows[i - 1], rows[i], rows[i + 1]
+        if not (TOTAL_RE.match(a.get("label") or "") and TOTAL_RE.match(b.get("label") or "")) or TOTAL_RE.match(m.get("label") or ""):
+            continue
+        # the two subtotals must be the same kind of profit line (before -> after), not two unrelated totals
+        if not re.search(r"before\s+(income\s+)?(tax|taxation|levy|levies)", a.get("label") or "", re.I):
+            continue
+        if not re.search(r"after\s+(income\s+)?tax|for\s+the\s+(period|quarter|year|half|nine)|^\(?(net\s+)?(profit|loss)\)?(\s*/\s*\(?(profit|loss)\)?)?\s*$", b.get("label") or "", re.I):
+            continue
+        if not re.search(r"tax|levy|levies", m.get("label") or "", re.I) or re.search(r"deferred|current|prior", m.get("label") or "", re.I):
+            continue                                     # only a single tax line (not one part of a current/deferred split)
+        if re.search(r"before|after|profit", m.get("label") or "", re.I):
+            continue
+        wants = {c: b[c] - a[c] for c in ("curQ", "prevQ", "curCum", "prevCum") if a.get(c) is not None and b.get(c) is not None}
+        for c in ("curQ", "prevQ", "curCum", "prevCum"):
+            x, y = a.get(c), b.get(c)
+            if x is None or y is None:
+                continue
+            want = y - x                                 # signed: a charge is negative
+            if abs(want) > max(abs(x), abs(y)) * 1.5 + 0.01:
+                continue                                 # a tax bigger than the profits around it: the subtotals are suspect
+            have = m.get(c)
+            if have is not None and abs(abs(have) - abs(want)) <= max(abs(want) * 0.0005, 0.0015):
+                continue
+            if have is not None:
+                # change a figure only for a known kind of slip: one misread digit, or a figure that belongs to
+                # another column (read into the wrong one); anything else means the subtotals are in doubt
+                k = 1000.0
+                other = any(abs(abs(have) - abs(w)) <= max(abs(w) * 0.0005, 0.0015) for cc, w in wants.items() if cc != c)
+                if not (other or _one_slip(have * k, want * k)):
+                    continue
+            sign = -1 if (have is not None and have < 0) or want < 0 else 1
+            new = abs(want) * sign if have is not None else want
+            m.setdefault("fx", {"col": c, "was": have, "why": "sum"})
+            m[c] = new
+            done.append({"label": m.get("label"), "was": have, "now": new, "why": "the profit lines either side of it prove it"})
+    return done
+
 def company(detail, raw_latest, psx_ok):
     """The verification summary for one company, from its latest report (and marks on its statement lines)."""
     res = detail.get("results") or []
@@ -310,6 +355,7 @@ def company(detail, raw_latest, psx_ok):
     sr = (raw_latest or {}).get("second_read") if raw_latest else None
     fixed = []
     for b, ls in L.items():
+        fixed += fill_between(ls)
         totals(ls)
         fixed += fix_slips(ls)
         if b == "Unconsolidated":
