@@ -770,14 +770,23 @@ def _lines_for(p, cp):
                         return {"label": l.get("label"), "ps": bool(l.get("ps")), "curQ": m(q), "prevQ": m(pq), "curCum": m(cu), "prevCum": m(pc)}
                     ls = [tf(l) for l in L[rb]]
                     # the second reading's own figures for lines it read differently, on the same scale
-                    sv = (((p.get("second_read") or {}).get(rb) or {}).get("lines_vals") or {})
+                    srb = ((p.get("second_read") or {}).get(rb) or {})
+                    sv, s3 = srb.get("lines_vals") or {}, srb.get("lines_third") or {}
+                    nrm = lambda t: re.sub(r"[^a-z]+", " ", (t or "").lower()).strip()
+                    vals = lambda raw, lab, ps: {c: v for c, v in tf({**raw, "label": lab, "ps": ps}).items() if c in ("curQ", "prevQ", "curCum", "prevCum") and v is not None}
                     if sv:
-                        nrm = lambda t: re.sub(r"[^a-z]+", " ", (t or "").lower()).strip()
                         for x, raw_l in zip(ls, L[rb]):
-                            alt = sv.get(nrm(raw_l.get("label")))
-                            if alt:
-                                t2 = tf({**alt, "label": raw_l.get("label"), "ps": raw_l.get("ps")})
-                                x["alt"] = {c: t2[c] for c in ("curQ", "prevQ", "curCum", "prevCum") if t2.get(c) is not None}
+                            k_ = nrm(raw_l.get("label"))
+                            if sv.get(k_):
+                                x["alt"] = vals(sv[k_], raw_l.get("label"), raw_l.get("ps"))
+                            if s3.get(k_):
+                                x["alt3"] = vals(s3[k_], raw_l.get("label"), raw_l.get("ps"))
+                    # lines only the second reading found: offered to the checks, kept only if a total proves them
+                    for e in srb.get("lines_extra") or []:
+                        row = {"label": e.get("label"), "ps": False, "ex": 1, "after": e.get("after"), **vals(e, e.get("label"), False)}
+                        pos = next((i + 1 for i, x in enumerate(ls) if nrm(x.get("label")) == nrm(e.get("after"))), None)
+                        if pos is not None:
+                            ls.insert(pos, row)
                     if tgt is not None and not any(not l["ps"] and any(v is not None and abs(v - tgt) <= max(abs(tgt) * 0.0005, 0.01) for v in (l["curQ"], l["curCum"])) for l in ls):
                         continue
                     out[b] = ls

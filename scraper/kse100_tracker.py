@@ -1374,7 +1374,7 @@ def _stm_gap(h):
     return False
 
 
-STM_VERSION = 11   # 11: second reading keeps its own figures where the readings differ; 10: 10: second, independent reading of the statement pages; 9: 9: titles inside sentences skipped, spreads read in halves, unreadable text layers OCR'd; 8: 8: two-page spreads split at their true width; 7: 7: every statement line kept under the company's own wording; 6: 6: two statements side by side detected on any page; 5: 5: latest period date wins, "revenue reserve" is not revenue; 4: figures split by stray spaces rejoined, side-by-side pages, OCR of scanned statement pages; 3: 3: group headings from section title lines (2: line above), column order checked against size
+STM_VERSION = 12   # 12: third reading where two disagree, lines the first reading missed kept from the second; 11: 11: second reading keeps its own figures where the readings differ; 10: 10: second, independent reading of the statement pages; 9: 9: titles inside sentences skipped, spreads read in halves, unreadable text layers OCR'd; 8: 8: two-page spreads split at their true width; 7: 7: every statement line kept under the company's own wording; 6: 6: two statements side by side detected on any page; 5: 5: latest period date wins, "revenue reserve" is not revenue; 4: figures split by stray spaces rejoined, side-by-side pages, OCR of scanned statement pages; 3: 3: group headings from section title lines (2: line above), column order checked against size
 
 
 def parse_report_pdf(data: bytes):
@@ -1411,6 +1411,7 @@ def parse_report_pdf(data: bytes):
     if not p["explain"] and 'otext' in locals():
         p["explain"] = profit_explanations(otext)
     p["diag"] = {"pages": len(pages), "chars": len(text), "has_director_word": bool(re.search(r"director", text, re.I))}
+    p["restated"] = bool(re.search(r"\bre-?\s?stated\b", text, re.I))     # the report marks figures as restated
     try:
         p["second_read"] = second_read(data, pages, p, ocr_pages if "ocr_pages" in locals() else None)
     except Exception as e:                           # the check must never cost the reading itself
@@ -1448,20 +1449,23 @@ def second_read(data: bytes, pages, p, ocr_pages=None):
     idx = idx[:5]
     if not idx:
         return None
-    doc = pdfium.PdfDocument(data)
-    texts = []
-    try:
-        for i in idx:
-            img = doc[i].render(scale=(300 if by_ocr else 200) / 72).to_pil().convert("L")
-            cfg = "--psm 4" if by_ocr else "--psm 6"
-            t = pytesseract.image_to_string(img, config=cfg)
-            if img.width > img.height * 1.15:
-                w, h = img.size
-                t = "\n".join(pytesseract.image_to_string(img.crop(b), config=cfg) for b in ((0, 0, w // 2, h), (w // 2, 0, w, h)))
-            texts.append(fix_split_numbers(t))
-    finally:
-        doc.close()
-    q = parse_financial_text("\n".join(texts), default_unit=detect_unit_factor("\n".join(pages)))
+    def ocr_pass(dpi, cfg):
+        doc = pdfium.PdfDocument(data)
+        texts = []
+        try:
+            for i in idx:
+                img = doc[i].render(scale=dpi / 72).to_pil().convert("L")
+                t = pytesseract.image_to_string(img, config=cfg)
+                if img.width > img.height * 1.15:
+                    w, h = img.size
+                    t = "\n".join(pytesseract.image_to_string(img.crop(b), config=cfg) for b in ((0, 0, w // 2, h), (w // 2, 0, w, h)))
+                texts.append(fix_split_numbers(t))
+        finally:
+            doc.close()
+        return parse_financial_text("\n".join(texts), default_unit=detect_unit_factor("\n".join(pages)))
+
+    q = ocr_pass(300 if by_ocr else 200, "--psm 4" if by_ocr else "--psm 6")
+    q3 = None                                             # a third reading, made only where the first two disagree
     ostm, olines = q.get("statements") or {}, q.get("lines") or {}
     out = {"how": "higher-resolution OCR" if by_ocr else "page images (OCR)", "pages": [i + 1 for i in idx]}
     norm = lambda t: re.sub(r"[^a-z]+", " ", (t or "").lower()).strip()
@@ -1482,6 +1486,17 @@ def second_read(data: bytes, pages, p, ocr_pages=None):
                    "second": oitems[it].get("cur_q") if oitems[it].get("cur_q") is not None else oitems[it].get("cur_cum")}
                   for it, v in items.items() if it in oitems and it not in agree]
         ol = {norm(l.get("label")): l for l in olines.get(ob) or []}
+        mine = {norm(l.get("label")) for l in lines.get(b) or []}
+        # lines the second reading found that the first did not, with the line they follow
+        extra, prev_lab = [], None
+        for l in olines.get(ob) or []:
+            k_ = norm(l.get("label"))
+            if k_ in mine:
+                prev_lab = l.get("label")
+                continue
+            if l.get("ps") or not re.search(r"[a-z]{3}", l.get("label") or "", re.I):
+                continue
+            extra.append({"label": l.get("label"), "after": prev_lab, **{c: l.get(c) for c in ("cur_q", "prev_q", "cur_cum", "prev_cum")}})
         la, ld, lv = 0, [], {}
         for l in lines.get(b) or []:
             m = ol.get(norm(l.get("label")))
@@ -1495,7 +1510,19 @@ def second_read(data: bytes, pages, p, ocr_pages=None):
             else:
                 ld.append(l.get("label"))
                 lv[norm(l.get("label"))] = {c: m.get(c) for c in ("cur_q", "prev_q", "cur_cum", "prev_cum")}
-        out[b] = {"agree": agree, "differ": differ, "lines_agree": la, "lines_differ": ld[:20], "lines_vals": dict(list(lv.items())[:20])}
+        third = {}
+        if lv or differ:
+            if q3 is None:
+                q3 = ocr_pass(400 if by_ocr else 300, "--psm 6" if by_ocr else "--psm 4")
+            tl = {}
+            for tb, tls in (q3.get("lines") or {}).items():
+                for l in tls:
+                    tl.setdefault(norm(l.get("label")), l)
+            for k_ in lv:
+                if k_ in tl:
+                    third[k_] = {c: tl[k_].get(c) for c in ("cur_q", "prev_q", "cur_cum", "prev_cum")}
+        out[b] = {"agree": agree, "differ": differ, "lines_agree": la, "lines_differ": ld[:20], "lines_vals": dict(list(lv.items())[:20]),
+                  "lines_third": third, "lines_extra": extra[:15]}
     return out if any(k in out for k in stm) else None
 
 
@@ -2913,6 +2940,8 @@ def process_company(http, c, st, full=False, index_eod=None):
             return True
         if h.get("type") == "report" and h.get("stm_v", 1) < STM_VERSION and h.get(f"tries_v{STM_VERSION}", 0) < 3 and _stm_gap(h):
             return True                                # statement reader improved (group figures): read again
+        if h.get("type") == "report" and "KSE100" in (st.get("idx") or []) and h.get("stm_v", 1) < 12 and h.get("tries_v12", 0) < 3:
+            return True                                # v12: KSE-100 reports get the third reading and recovered lines
         if h.get("attempts", 1) >= 3:
             return False
         if _n_items(h) < 2:

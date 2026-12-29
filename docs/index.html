@@ -1707,14 +1707,14 @@ const gcol = (a,b) => { const v=gpct(a,b); return v==null?"":` style="color:var(
 function finQuarterly(d, n=5){
   const q=d.quarterly; if(!q||!q.periods?.length) return "";
   const L=q.periods.length, idx=[...Array(L).keys()].slice(-n), last=L-1;
-  const row=(lab,k,f)=>`<tr><td>${lab}</td>${idx.map(i=>`<td class="${i===last?"hl":""}">${q.missing?.[i]?"–":f(q[k][i])}${q.derived?.[i]?"*":""}</td>`).join("")}
+  const row=(lab,k,f)=>`<tr><td>${lab}</td>${idx.map(i=>`<td class="${i===last?"hl":""}">${q.missing?.[i]?"–":f(q[k][i])}${q.derived?.[i]?"*":""}${q.restated?.[i]?'<sup title="restated by the company in a later report">r</sup>':""}</td>`).join("")}
       <td${gcol(q[k][last],q[k][last-1])}>${gtxt(q[k][last],q[k][last-1])}</td><td${L>4?gcol(q[k][last],q[k][last-4]):""}>${L>4?gtxt(q[k][last],q[k][last-4]):""}</td></tr>`;
   const nm=i=>q.sales[i]&&q.pat[i]!=null?q.pat[i]/q.sales[i]:null;
   return `<div class="fin-h"><b>Quarterly — company only</b><small>as published on PSX · Rs · latest quarter highlighted</small></div>
    <div style="overflow-x:auto"><table class="fin"><thead><tr><th></th>${idx.map(i=>`<th class="${i===last?"hl":""}">${esc(shortFq(q.fq?.[i])||q.periods[i])}<small>${esc(q.months?.[i]||q.periods[i])}</small></th>`).join("")}<th>QoQ<small>vs previous quarter</small></th><th>YoY<small>vs same quarter last year</small></th></tr></thead><tbody>
     ${row(esc(S.revLab||"Sales / income"),"sales",money)}${row("Profit after tax","pat",money)}${row("EPS (Rs)","eps",v=>v==null?"–":fmt(v,2))}
     <tr><td>Net margin</td>${idx.map(i=>`<td class="${i===last?"hl":""}">${nm(i)==null?"–":fmt(nm(i)*100,1)+"%"}</td>`).join("")}<td></td><td></td></tr>
-   </tbody></table></div>${q.derived?.some(Boolean)?`<div class="small muted">* worked out as full year minus the first three quarters</div>`:""}`;
+   </tbody></table></div>${q.derived?.some(Boolean)?`<div class="small muted">* worked out as full year minus the first three quarters</div>`:""}${q.restated?.some(Boolean)?`<div class="small muted">r = restated by the company in a later report (the restated figure is shown)</div>`:""}`;
 }
 function finAnnual(d){
   const f=d.fund||{}, A=f.annual||[]; if(!A.length && f.ttmPat==null) return "";
@@ -1822,6 +1822,7 @@ function verifyStrip(d){
   if(!v.second || !Object.keys(v.second).length) chip("na","Second reading pending","The statement pages will be read a second, independent way as reports are re-read.");
   else { const S2=Object.values(v.second), ag=S2.reduce((a,x)=>a+x.agree,0), df=S2.flatMap(x=>x.differ);
     chip(df.length?"warn":"ok", df.length?`Second reading differs on ${df.length}`:`Second reading agrees (${ag})`, df.length?`Read again from ${v.secondHow||"the page images"}, these differ: `+df.join("; "):`Read again from ${v.secondHow||"the page images"}: ${ag} figures came out the same.`); }
+  if(Y&&Y.restated&&Y.restated.length) chips.push(`<span class="vchip na" title="${esc("The company restated last year's figures in this report; the restated figures are used, and the history table is updated with them (marked r): "+Y.restated.map(x=>`${x.item} ${x.period}: ${fmt(x.now,2)} restated (was ${fmt(x.then,2)})`).join("; "))}">↻ Restated year-before figures used</span>`);
   if(v.fixed&&v.fixed.length) chips.push(`<span class="vchip fix" title="${esc(v.fixed.map(x=>`${x.label}: read as ${fmt(x.was,2)}, corrected to ${fmt(x.now,2)} because ${x.why}`).join("\n"))}">✎ ${v.fixed.length} figure${v.fixed.length>1?"s":""} corrected</span>`);
   return `<div class="vstrip"><b class="${warn?"warn":"ok"}">${warn?`⚠ ${warn} check${warn>1?"s":""} need${warn>1?"":"s"} a look`:`✓ Figures checked`}</b>${chips.join("")}</div>`;
 }
@@ -1933,8 +1934,8 @@ function finBoth(d, brief){        // brief: the four-line summary only (search 
       const tot=lab=>/^(net |total|profit|loss|\(loss\)|earnings|basic)/i.test(lab);
       const cellS=(r,a,b)=>a==null&&b==null?'<td></td><td></td><td></td>':`<td>${fm(r,a)}</td><td class="muted">${fm(r,b)}</td><td${gcol(a,b)}>${gtxt(a,b)}</td>`;
       const mk=r=>{ const t=[]; if(r.v===0||r.cv===0) t.push("this total does not equal the lines above it, so a line may be missing or misread"); if(r.r2===0||r.cr2===0) t.push("a second reading of the page gave a different figure");
-        const why={sum:"the statement's total only adds up with it (one digit was misread)",lastyear:"it matches last year's own figure (the PDF reading slipped)",second:"a second reading of the page gave it and the total then adds up",psx:"PSX publishes this figure for the same period and the profit already matches"};
-        const fx=[r.fx,r.cfx].filter(Boolean).map(x=>`read from the PDF as ${r.ps?fmt(x.was,2):money(x.was)}, corrected because ${why[x.why]||"a check proved it"}`);
+        const why={sum:"the statement's total only adds up with it (one digit was misread)",lastyear:"it matches last year's own figure (the PDF reading slipped)",second:"a second reading of the page gave it and the total then adds up",psx:"PSX publishes this figure for the same period and the profit already matches",second3:"two of three independent readings of the page agree on it",added:"the first reading missed this line; the second found it and the statement's total then adds up"};
+        const fx=[r.fx,r.cfx].filter(Boolean).map(x=>x.why==="added"?why.added:`read from the PDF as ${x.was==null?"blank":r.ps?fmt(x.was,2):money(x.was)}, corrected because ${why[x.why]||"a check proved it"}`);
         return (fx.length?` <span class="vfix" title="${esc(fx.join("; "))}">✎</span>`:"")+(t.length?` <span class="vwarn" title="Check: ${esc(t.join("; "))}">⚠</span>`:""); };
       const bodyS=rows.map(r=>`<tr${tot(r.lab)?' class="tot"':''}><td>${esc(r.lab)}${mk(r)}</td>${cellS(r,r.a,r.b)}${gl?cellS(r,r.ca,r.cb):''}</tr>`).join("");
       const per=pr.curQ?`${pr.curQ} vs ${pr.prevQ||"a year earlier"}`:(u.period?`${u.period} vs ${u.cmpPeriod||"a year earlier"}`:"");

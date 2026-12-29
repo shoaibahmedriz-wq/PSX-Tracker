@@ -37,7 +37,7 @@ def totals(lines):
     block, run, run2 = [], None, None      # lines since the last subtotal; the last two subtotals
     members = []                            # the line dicts in the current block
     for l in lines:
-        if l.get("ps"):
+        if l.get("ps") or l.get("ex"):
             continue
         v = l.get(cur)
         if v is None:
@@ -170,7 +170,7 @@ def fix_slips(lines):
     done = []
     block, members, run, run2 = [], [], None, None
     for l in lines:
-        if l.get("ps") or l.get(cur) is None:
+        if l.get("ps") or l.get("ex") or l.get(cur) is None:
             continue
         v = l[cur]
         if TOTAL_RE.match(l.get("label") or "") and block:
@@ -208,7 +208,7 @@ def fix_slips(lines):
     return done
 
 
-def fix_last_year(results, ly, quarterly):
+def fix_last_year(results, ly, quarterly, said_restated=False):
     """Correct the year-before figures of the latest report where they differ from the earlier record by a
     misread (one digit, a lost minus sign or a unit): a real restatement differs in other ways and stays."""
     if not ly or not ly.get("diff") or not results:
@@ -216,13 +216,27 @@ def fix_last_year(results, ly, quarterly):
     lat = results[0]
     rows = {r["item"]: r for r in (lat.get("rows") or {}).get("Unconsolidated") or []}
     lines = (lat.get("lines") or {}).get("Unconsolidated") or []
-    done, keep = [], []
+    done, keep, restated = [], [], []
     for d in ly["diff"]:
         now, then = d["now"], d["then"]
         slip = (abs(now + then) <= max(abs(then) * 0.002, 0.01)                                       # sign lost
                 or any(abs(now * f - then) <= max(abs(then) * 0.002, 0.005) for f in (1e3, 1e-3, 1e6, 1e-6, 10, 0.1, 100, 0.01))  # unit
                 or (_one_slip(now * 1000, then * 1000) if d["item"] != "EPS" else _one_slip(now * 100, then * 100)))
         if not slip:
+            # not a reading slip: the company restated last year. Its restated figure is used, and the
+            # earlier record of that quarter is updated with it (marked), when the change is a plausible one
+            months = (quarterly or {}).get("months") or []
+            if (said_restated and then and now * then > 0 and abs(now / then - 1) <= 0.35 and d.get("period") in months
+                    and d.get("period") != (lat.get("periods") or {}).get("curQ") and months.index(d["period"]) < len(months) - 1):
+                i = quarterly["months"].index(d["period"])
+                key = {"Revenue": "sales", "PAT": "pat", "EPS": "eps"}.get(d["item"])
+                if key and quarterly.get(key):
+                    quarterly[key][i] = now
+                    rs = quarterly.setdefault("restated", [False] * len(quarterly["months"]))
+                    rs[i] = True
+                d["restated"] = True
+                restated.append(d)
+                continue
             keep.append(d)
             continue
         r = rows.get(d["item"])
@@ -236,9 +250,10 @@ def fix_last_year(results, ly, quarterly):
                     l[c] = then
         done.append({"label": {"PAT": "Profit after tax", "Revenue": "Sales", "PBT": "Profit before tax"}.get(d["item"], d["item"]) + " (year before)",
                      "was": now, "now": then, "why": "it matches " + (ly.get("src") or "the earlier record")})
-    if done:
+    if done or restated:
         ly["diff"], ly["match"] = keep, ly["checked"] - len(keep)
         ly["fixed"] = len(done)
+        ly["restated"] = restated
     return done
 
 
@@ -248,9 +263,25 @@ def fix_second(lines, sr_basis, psx_ok):
     if not lines:
         return []
     done = []
+    same = lambda x, y: x is not None and y is not None and abs(x - y) <= max(abs(y) * 0.0005, 0.0015)
+    for l in lines:                               # a third reading settles it: two of three readings win
+        alt, a3 = l.get("alt") or {}, l.get("alt3") or {}
+        if not alt or not a3 or l.get("ex"):
+            continue
+        for c, nv in alt.items():
+            if l.get(c) is None or same(nv, l[c]):
+                continue
+            if same(a3.get(c), l[c]):
+                l["r3ok"] = 1                         # the third reading backs the first
+            elif same(a3.get(c), nv) and not (l.get("vs") == 1 or l.get("v") == 1):
+                old = l[c]
+                l["fx"] = {"col": c, "was": old, "why": "second3"}
+                l[c] = nv
+                l["r3ok"] = 1
+                done.append({"label": l.get("label"), "was": old, "now": nv, "why": "two of three independent readings of the page agree on it"})
     for l in lines:
         alt = l.get("alt")
-        if not alt or l.get("vs") == 1 or l.get("v") == 1:
+        if not alt or l.get("vs") == 1 or l.get("v") == 1 or l.get("r3ok") or l.get("ex"):
             continue
         for c, nv in alt.items():
             if nv is None or l.get(c) is None or abs(nv - l[c]) <= max(abs(l[c]) * 0.0005, 0.0015):
@@ -305,7 +336,7 @@ def fill_between(lines):
     """A single line between two subtotals is fixed by them: profit before tax less profit after tax is the tax.
     Where that line is missing, or does not match in some column (often a figure read into the wrong column),
     put in the figure the two subtotals prove."""
-    rows = [l for l in lines if not l.get("ps")]
+    rows = [l for l in lines if not l.get("ps") and not l.get("ex")]
     done = []
     for i in range(1, len(rows) - 1):
         a, m, b = rows[i - 1], rows[i], rows[i + 1]
@@ -345,6 +376,32 @@ def fill_between(lines):
             done.append({"label": m.get("label"), "was": have, "now": new, "why": "the profit lines either side of it prove it"})
     return done
 
+
+def fix_missing(lines):
+    """Lines the first reading missed and the second found: keep one when a subtotal that did not add up
+    adds up with it (and no total that did add up stops adding up); drop the rest."""
+    if not lines or not any(l.get("ex") for l in lines):
+        return []
+    done = []
+    base_ok, _, _ = totals([dict(x) for x in lines])
+    for l in [x for x in lines if x.get("ex")]:
+        l["ex"] = 0
+        trial = [dict(x) for x in lines]
+        ok, n, _ = totals(trial)
+        before = {i for i, x in enumerate([dict(y) for y in lines]) if False}
+        if ok > base_ok:
+            base_ok = ok
+            l["fx"] = {"col": None, "was": None, "why": "added"}
+            done.append({"label": l.get("label"), "was": None, "now": l.get("curQ") if l.get("curQ") is not None else l.get("curCum"),
+                         "why": "the first reading missed it; the second found it and the statement's total then adds up"})
+        else:
+            l["ex"] = 1
+    lines[:] = [x for x in lines if not x.get("ex")]
+    for x in lines:
+        x.pop("after", None)
+        x.pop("ex", None)
+    return done
+
 def company(detail, raw_latest, psx_ok):
     """The verification summary for one company, from its latest report (and marks on its statement lines)."""
     res = detail.get("results") or []
@@ -357,6 +414,8 @@ def company(detail, raw_latest, psx_ok):
     for b, ls in L.items():
         fixed += fill_between(ls)
         totals(ls)
+        fixed += fix_missing(ls)
+        totals(ls)
         fixed += fix_slips(ls)
         if b == "Unconsolidated":
             fixed += fix_eps(ls, detail, psx_ok)
@@ -368,7 +427,9 @@ def company(detail, raw_latest, psx_ok):
             t[b] = {"ok": ok, "n": n, "bad": bad[:8]}
     out["totals"] = t or None
     ly = last_year(res, quarterly=detail.get("quarterly"))
-    fixed += fix_last_year(res, ly, detail.get("quarterly"))
+    said = bool((raw_latest or {}).get("restated")) or any(re.search(r"re-?\s?stated", l.get("label") or "", re.I)
+                                                          for ls in ((raw_latest or {}).get("lines") or {}).values() for l in ls)
+    fixed += fix_last_year(res, ly, detail.get("quarterly"), said)
     out["lastYear"] = ly
     out["fixed"] = fixed[:20] or None
     if sr:
@@ -377,7 +438,7 @@ def company(detail, raw_latest, psx_ok):
         for b, v in sr.items():
             if not isinstance(v, dict):
                 continue
-            proven = {norm(l.get("label")) for l in L.get(b) or [] if l.get("v") == 1 or l.get("vs") == 1}
+            proven = {norm(l.get("label")) for l in L.get(b) or [] if l.get("v") == 1 or l.get("vs") == 1 or l.get("r3ok")}
             # a disagreement where the first reading is proven (PSX's own figure, or the statement's arithmetic)
             # is the second reading's mistake, not the figure's
             dif = [d["item"] for d in v.get("differ") or [] if not (psx_ok and b == "Unconsolidated" and d["item"] in ("PAT", "Revenue", "EPS"))]
