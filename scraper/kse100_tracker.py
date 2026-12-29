@@ -2870,6 +2870,7 @@ def _n_items(p):
 
 
 RUN_T0 = time.time()
+V12_LEFT = int(os.environ.get("V12_PER_RUN", "25"))   # KSE-100 reports re-read with the third reading per run
 REPORT_DEADLINE = None      # reports of shares outside the KSE-100 are read until this time each run (spreads the first load)
 
 
@@ -2940,8 +2941,10 @@ def process_company(http, c, st, full=False, index_eod=None):
             return True
         if h.get("type") == "report" and h.get("stm_v", 1) < STM_VERSION and h.get(f"tries_v{STM_VERSION}", 0) < 3 and _stm_gap(h):
             return True                                # statement reader improved (group figures): read again
-        if h.get("type") == "report" and "KSE100" in (st.get("idx") or []) and h.get("stm_v", 1) < 12 and h.get("tries_v12", 0) < 3:
-            return True                                # v12: KSE-100 reports get the third reading and recovered lines
+        global V12_LEFT
+        if h.get("type") == "report" and "KSE100" in (st.get("idx") or []) and h.get("stm_v", 1) < 12 and h.get("tries_v12", 0) < 3 and V12_LEFT > 0:
+            V12_LEFT -= 1                              # v12: KSE-100 reports get the third reading and recovered lines,
+            return True                                # a share of them per run so each run ends in good time
         if h.get("attempts", 1) >= 3:
             return False
         if _n_items(h) < 2:
