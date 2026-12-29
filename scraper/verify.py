@@ -405,7 +405,7 @@ def fix_missing(lines):
 def company(detail, raw_latest, psx_ok):
     """The verification summary for one company, from its latest report (and marks on its statement lines)."""
     res = detail.get("results") or []
-    out = {"psx": bool(psx_ok)}
+    out = {"psx": bool(psx_ok), "psxNone": (detail.get("psx") or {}).get("pat") is None}
     if not res:
         return out
     L = res[0].get("lines") or {}
